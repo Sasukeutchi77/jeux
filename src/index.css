@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #0B111E;
+    color: #F1F5F9;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Realistic tactile tabletop & board materials (offline-safe CSS textures) */
+.salon-stage-bg {
+  background-color: #090F1B;
+  background-image:
+    radial-gradient(ellipse 75% 60% at 50% 38%, rgba(30, 58, 108, 0.24), transparent 70%),
+    radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08), transparent 60%);
+}
+
+.table-felt-green {
+  background-color: #0D4A2E;
+  background-image:
+    radial-gradient(ellipse at 50% 42%, rgba(22, 132, 82, 0.45) 0%, rgba(9, 52, 32, 0.85) 75%, rgba(5, 32, 19, 0.98) 100%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.04) 0px, rgba(0, 0, 0, 0.04) 1px, transparent 1px, transparent 4px);
+}
+
+.table-felt-navy {
+  background-color: #07223B;
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(14, 116, 144, 0.22) 0%, rgba(7, 30, 56, 0.92) 75%, rgba(4, 18, 36, 1) 100%),
+    linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px, 24px 24px;
+}
+
+.frame-mahogany {
+  background: linear-gradient(145deg, #5C331E 0%, #3E2012 48%, #28130A 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 224, 189, 0.24),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65),
+    0 22px 45px -12px rgba(0, 0, 0, 0.82);
+}
+
+.frame-walnut {
+  background: linear-gradient(145deg, #4A2C1D 0%, #2F1A10 55%, #1E0F09 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 226, 196, 0.22),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.7),
+    0 24px 48px -12px rgba(0, 0, 0, 0.85);
+}
+
+.wood-carved-board {
+  background:
+    linear-gradient(135deg, rgba(255, 210, 150, 0.07) 0%, transparent 40%, rgba(0, 0, 0, 0.28) 100%),
+    repeating-linear-gradient(92deg, #6E3414 0px, #7C3B17 6px, #642E11 14px, #743716 24px);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 220, 180, 0.2),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.7),
+    0 24px 48px -12px rgba(0, 0, 0, 0.85);
+}
+
+.mancala-pit {
+  background: radial-gradient(circle at 38% 32%, #2B1105 0%, #3F1907 58%, #59270D 100%);
+  box-shadow:
+    inset 0 6px 12px rgba(0, 0, 0, 0.85),
+    inset 0 -2px 4px rgba(255, 196, 130, 0.16),
+    0 1px 1px rgba(255, 214, 170, 0.18);
+}
+
+.tile-bevel-raised {
+  background: linear-gradient(145deg, #475569 0%, #334155 100%);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.24),
+    inset -2px -2px 0 rgba(15, 23, 42, 0.65);
+}
+
+.tile-bevel-recessed {
+  background: #0B1220;
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+.dice-3d-ivory {
+  background: linear-gradient(145deg, #FFFFFF 0%, #F5F1E6 55%, #DFD8C8 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 4px rgba(120, 105, 85, 0.25),
+    0 6px 0 #BDB4A2,
+    0 10px 16px rgba(0, 0, 0, 0.45);
+}
+
+.dice-3d-held {
+  background: linear-gradient(145deg, #FEF3C7 0%, #FDE68A 60%, #F59E0B 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 4px rgba(180, 83, 9, 0.28),
+    0 5px 0 #D97706,
+    0 10px 18px rgba(245, 158, 11, 0.35);
+}
+
+.domino-bone-tile {
+  background: linear-gradient(155deg, #FFFDF8 0%, #F6F0E2 65%, #E7DEC9 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 3px rgba(110, 95, 72, 0.25),
+    0 4px 0 #C7B99D,
+    0 8px 16px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes token-drop {
+  0% {
+    opacity: 0.7;
+    transform: translateY(-220%);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(4%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes card-deal {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dice-tumble {
+  0% {
+    transform: scale(0.92) rotate(-6deg);
+  }
+  50% {
+    transform: scale(1.06) rotate(4deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-token-drop {
+  animation: token-drop 230ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-card-deal {
+  animation: card-deal 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-dice-tumble {
+  animation: dice-tumble 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop-in,
+  .animate-token-drop,
+  .animate-card-deal,
+  .animate-dice-tumble {
+    animation: none !important;
+  }
+}

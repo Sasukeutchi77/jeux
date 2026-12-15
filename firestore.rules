@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Health-check document
+    match /test/connection {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Multiplayer Game Rooms
+    match /rooms/{roomCode} {
+      // Allow reading public waiting rooms and active game rooms
+      allow read: if true;
+
+      // Allow creating valid rooms with bounded payload
+      allow create: if request.resource.data.code == roomCode
+                    && request.resource.data.players.size() >= 1
+                    && request.resource.data.players.size() <= 4
+                    && request.resource.data.stateJson.size() <= 100000;
+
+      // Allow updating game moves, joining players, and chat messages (bounded)
+      allow update: if request.resource.data.code == resource.data.code
+                    && request.resource.data.gameId == resource.data.gameId
+                    && request.resource.data.players.size() <= 4
+                    && request.resource.data.chat.size() <= 25
+                    && request.resource.data.stateJson.size() <= 100000;
+
+      allow delete: if false;
+
+      // Live Voice Chat (WebRTC signaling & peer presence)
+      match /voicePeers/{peerId} {
+        allow read: if true;
+        allow create, update: if request.resource.data.id == peerId
+                              && request.resource.data.name is string
+                              && request.resource.data.name.size() <= 32
+                              && request.resource.data.slot >= 1
+                              && request.resource.data.slot <= 4;
+        allow delete: if true;
+      }
+
+      match /voiceCalls/{pairId} {
+        allow read: if true;
+        allow create, update: if request.resource.data.callerId is string
+                              && request.resource.data.calleeId is string;
+        allow delete: if true;
+
+        match /candidates/{candId} {
+          allow read: if true;
+          allow create, update: if request.resource.data.fromId is string
+                                && request.resource.data.candidate is map;
+          allow delete: if true;
+        }
+      }
+    }
+  }
+}

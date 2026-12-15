@@ -1,0 +1,6 @@
+{
+  "name": "LudoSalon",
+  "description": "Salon multi-jeux réunissant 12 mini-jeux de société, cartes, stratégie, puzzle et arcade jouables en solo contre l'IA ou à deux en local.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

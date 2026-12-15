@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0B111E"/>
+  <rect x="36" y="36" width="440" height="440" rx="88" fill="#141D2F" stroke="#F59E0B" stroke-opacity="0.35" stroke-width="8"/>
+  <!-- Crown / Tabletop Emblem -->
+  <path d="M132 328L108 188L192 246L256 144L320 246L404 188L380 328H132Z" fill="#F59E0B"/>
+  <rect x="132" y="348" width="248" height="32" rx="12" fill="#FBBF24"/>
+  <circle cx="108" cy="172" r="16" fill="#FDE68A"/>
+  <circle cx="256" cy="128" r="18" fill="#FDE68A"/>
+  <circle cx="404" cy="172" r="16" fill="#FDE68A"/>
+</svg>
