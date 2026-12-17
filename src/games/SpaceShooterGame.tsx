@@ -274,7 +274,7 @@ export const SpaceShooterGame: React.FC<{ onBackToHub: () => void }> = ({ onBack
         </div>
       }
     >
-      <div className="w-full max-w-[440px] aspect-[44/52] rounded-2xl p-2 bg-gradient-to-b from-slate-700 to-slate-950 border border-white/15 shadow-2xl touch-none">
+      <div className="w-full max-w-[min(440px,56dvh)] aspect-[44/52] rounded-2xl p-2 bg-gradient-to-b from-slate-700 to-slate-950 border border-white/15 shadow-2xl touch-none">
         <canvas
           ref={canvasRef}
           width={W}

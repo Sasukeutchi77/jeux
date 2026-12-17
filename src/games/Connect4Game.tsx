@@ -276,10 +276,16 @@ export const Connect4Game: React.FC<{ onBackToHub: () => void }> = ({ onBackToHu
 
       let chosenCol: number;
       if (difficulty === 'easy') {
-        chosenCol = validCols[Math.floor(Math.random() * validCols.length)];
+        if (Math.random() < 0.65) {
+          chosenCol = validCols[Math.floor(Math.random() * validCols.length)];
+        } else {
+          const clone = grid.map((r) => [...r]);
+          chosenCol = minimax(clone, 1, -Infinity, Infinity, true).col;
+        }
       } else {
+        const depth = difficulty === 'medium' ? 2 : difficulty === 'hard' ? 4 : 6;
         const clone = grid.map((r) => [...r]);
-        chosenCol = minimax(clone, 4, -Infinity, Infinity, true).col;
+        chosenCol = minimax(clone, depth, -Infinity, Infinity, true).col;
       }
       dropToken(chosenCol);
     }, 480);
@@ -359,8 +365,11 @@ export const Connect4Game: React.FC<{ onBackToHub: () => void }> = ({ onBackToHu
         </div>
 
         <div className="relative w-full">
-          <div className="w-full rounded-2xl bg-gradient-to-b from-[#2563EB] via-[#1D4ED8] to-[#1E3A8A] border-t-2 border-t-blue-300/60 border-x-4 border-b-4 border-[#172554] p-3 sm:p-4 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.85)]">
-            <div className="grid grid-cols-7 gap-2 sm:gap-3">
+          <div className="relative w-full rounded-2xl bg-gradient-to-br from-[#3B82F6] via-[#1D4ED8] to-[#172554] border-t-2 border-t-blue-300/70 border-x-4 border-b-4 border-[#0F1E4A] p-3 sm:p-4 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.85),inset_0_2px_6px_rgba(255,255,255,0.28)] overflow-hidden">
+            {/* Subtle injection-molded vertical light sheen */}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-white/15" />
+
+            <div className="relative z-10 grid grid-cols-7 gap-2 sm:gap-3">
               {grid.map((row, r) =>
                 row.map((cell, c) => {
                   const isWin = winLine.some(([wr, wc]) => wr === r && wc === c);
@@ -373,22 +382,23 @@ export const Connect4Game: React.FC<{ onBackToHub: () => void }> = ({ onBackToHu
                       onMouseEnter={() => setHoverCol(c)}
                       onMouseLeave={() => setHoverCol(null)}
                       onClick={() => handleColClick(c)}
-                      className={`aspect-square rounded-full bg-[#09111E] p-1 flex items-center justify-center shadow-[inset_0_5px_9px_rgba(0,0,0,0.9),0_1px_0_rgba(147,197,253,0.4)] transition ${
+                      className={`aspect-square rounded-full bg-[#070E1A] p-[3px] flex items-center justify-center shadow-[inset_0_6px_11px_rgba(0,0,0,0.95),0_1.5px_0_rgba(147,197,253,0.45)] transition ${
                         canActNow ? 'cursor-pointer' : 'cursor-default'
-                      } ${isColHover && cell === 0 ? 'ring-2 ring-blue-300/35' : ''}`}
+                      } ${isColHover && cell === 0 ? 'ring-2 ring-blue-200/45 bg-[#0C192E]' : ''}`}
                       aria-label={`Colonne ${c + 1}, ligne ${r + 1}`}
                     >
                       {cell !== 0 && (
                         <div
-                          className={`w-full h-full rounded-full flex items-center justify-center shadow-[inset_0_2px_3px_rgba(255,255,255,0.45),0_2px_4px_rgba(0,0,0,0.5)] ${
+                          className={`relative w-full h-full rounded-full flex items-center justify-center shadow-[inset_0_3px_4px_rgba(255,255,255,0.5),inset_0_-3px_4px_rgba(0,0,0,0.4),0_2px_5px_rgba(0,0,0,0.65)] ${
                             isJustDropped ? 'animate-token-drop' : ''
                           } ${
                             cell === 1
-                              ? 'bg-gradient-to-b from-[#FB7185] via-[#E11D48] to-[#9F1239] border border-rose-300/70'
-                              : 'bg-gradient-to-b from-[#FDE68A] via-[#F59E0B] to-[#B45309] border border-amber-200/80'
+                              ? 'bg-gradient-to-b from-[#FB7185] via-[#E11D48] to-[#881337] border border-rose-200/75'
+                              : 'bg-gradient-to-b from-[#FEF08A] via-[#F59E0B] to-[#B45309] border border-amber-100/85'
                           } ${isWin ? 'ring-3 ring-white scale-105' : ''}`}
                         >
-                          <div className="w-[68%] h-[68%] rounded-full border border-black/20 shadow-inner bg-gradient-to-tl from-black/10 to-white/15" />
+                          <div className="w-[66%] h-[66%] rounded-full border-2 border-black/20 shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)] bg-gradient-to-tl from-black/10 to-white/20" />
+                          <span className="pointer-events-none absolute top-[14%] left-[22%] w-[26%] h-[14%] rounded-full bg-white/40 -rotate-25" />
                         </div>
                       )}
                     </button>
@@ -398,10 +408,11 @@ export const Connect4Game: React.FC<{ onBackToHub: () => void }> = ({ onBackToHu
             </div>
           </div>
 
-          {/* Molded Blue Stand Feet */}
+          {/* Molded Blue Tray Base & Legs */}
+          <div className="mx-1 h-2 rounded-b-lg bg-gradient-to-b from-[#1E3A8A] to-[#0F1E4A] border-x border-b border-blue-400/25 shadow-md" />
           <div className="flex justify-between px-3">
-            <div className="w-12 h-3.5 rounded-b-lg bg-gradient-to-b from-[#1E3A8A] to-[#172554] border-x border-b border-blue-400/20 shadow-lg" />
-            <div className="w-12 h-3.5 rounded-b-lg bg-gradient-to-b from-[#1E3A8A] to-[#172554] border-x border-b border-blue-400/20 shadow-lg" />
+            <div className="w-12 h-3.5 rounded-b-lg bg-gradient-to-b from-[#1E3A8A] to-[#0F1E4A] border-x border-b border-blue-400/20 shadow-lg" />
+            <div className="w-12 h-3.5 rounded-b-lg bg-gradient-to-b from-[#1E3A8A] to-[#0F1E4A] border-x border-b border-blue-400/20 shadow-lg" />
           </div>
         </div>
       </div>

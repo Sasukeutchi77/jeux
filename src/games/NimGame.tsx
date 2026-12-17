@@ -17,7 +17,9 @@ function pickAiNimMove(rows: number[], difficulty: Difficulty): { row: number; c
   const nonZero = rows.map((v, i) => (v > 0 ? i : -1)).filter((i) => i !== -1);
   if (nonZero.length === 0) return { row: 0, count: 1 };
 
-  if (difficulty === 'easy' && Math.random() < 0.65) {
+  const blunderRate =
+    difficulty === 'easy' ? 0.7 : difficulty === 'medium' ? 0.35 : difficulty === 'hard' ? 0.12 : 0;
+  if (Math.random() < blunderRate) {
     const r = nonZero[Math.floor(Math.random() * nonZero.length)];
     const maxTake = Math.min(3, rows[r]);
     return { row: r, count: 1 + Math.floor(Math.random() * maxTake) };

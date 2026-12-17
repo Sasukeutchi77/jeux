@@ -64,7 +64,9 @@ function minimax(board: Cell[], depth: number, isMax: boolean): number {
 function pickAiMove(board: Cell[], difficulty: Difficulty): number {
   const empty = board.map((v, i) => (v === 0 ? i : -1)).filter((i) => i !== -1);
   if (empty.length === 0) return -1;
-  if (difficulty === 'easy' && Math.random() < 0.65) {
+  const blunderRate =
+    difficulty === 'easy' ? 0.7 : difficulty === 'medium' ? 0.35 : difficulty === 'hard' ? 0.12 : 0;
+  if (Math.random() < blunderRate) {
     return empty[Math.floor(Math.random() * empty.length)];
   }
   let bestScore = -Infinity;

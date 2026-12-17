@@ -7,10 +7,22 @@
     --font-mono: 'JetBrains Mono', monospace;
   }
 
+  html,
+  body {
+    overscroll-behavior-y: contain;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: #0B111E;
     color: #F1F5F9;
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1, h2, h3, .font-display {
@@ -190,7 +202,43 @@
   .animate-pop-in,
   .animate-token-drop,
   .animate-card-deal,
-  .animate-dice-tumble {
+  .animate-dice-tumble,
+  .animate-radar-sweep {
     animation: none !important;
   }
+}
+
+/* Naval deep-ocean and sonar radar textures */
+.ocean-grid-surface {
+  background-color: #06253F;
+  background-image:
+    radial-gradient(ellipse at 30% 25%, rgba(56, 189, 248, 0.16) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 78%, rgba(14, 165, 233, 0.14) 0%, transparent 50%),
+    repeating-linear-gradient(
+      115deg,
+      rgba(125, 211, 252, 0.045) 0px,
+      rgba(125, 211, 252, 0.045) 2px,
+      transparent 2px,
+      transparent 16px
+    ),
+    linear-gradient(180deg, #083354 0%, #041C32 100%);
+}
+
+.ocean-radar-surface {
+  background-color: #041724;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.14) 0%, rgba(6, 40, 56, 0.65) 55%, rgba(3, 15, 26, 0.98) 100%);
+}
+
+@keyframes radar-sweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-radar-sweep {
+  animation: radar-sweep 6s linear infinite;
 }

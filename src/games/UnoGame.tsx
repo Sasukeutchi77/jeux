@@ -396,8 +396,39 @@ export const UnoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) 
 
       if (playable.length > 0) {
         sound.playCard();
-        const nonWild = playable.filter((c) => c.color !== 'wild');
-        const chosen = nonWild.length > 0 ? nonWild[0] : playable[0];
+        let chosen: UnoCard;
+        if (difficulty === 'easy') {
+          chosen = playable[Math.floor(Math.random() * playable.length)];
+        } else if (difficulty === 'medium') {
+          const nonWild = playable.filter((c) => c.color !== 'wild');
+          chosen = nonWild.length > 0 ? nonWild[0] : playable[0];
+        } else {
+          const nextIdx = (currentPlayer + direction + 4) % 4;
+          const prevIdx = (currentPlayer - direction + 4) % 4;
+          const nextCount = hands[nextIdx].length;
+          const prevCount = hands[prevIdx].length;
+          const colorCounts: Record<string, number> = { red: 0, blue: 0, green: 0, yellow: 0 };
+          for (const c of botHand) {
+            if (c.color !== 'wild') colorCounts[c.color]++;
+          }
+          const scoreCard = (c: UnoCard): number => {
+            let sc = 0;
+            if (c.color !== 'wild') sc += 20 + colorCounts[c.color] * 3;
+            else sc -= 15;
+            if (c.value === 'wild4') sc += nextCount <= 2 ? 75 : difficulty === 'extreme' ? -25 : 5;
+            else if (c.value === 'draw2') sc += nextCount <= 3 ? 65 : 18;
+            else if (c.value === 'skip') sc += nextCount <= 3 ? 55 : 14;
+            else if (c.value === 'reverse') {
+              if (difficulty === 'extreme') sc += nextCount <= 3 && prevCount > 3 ? 45 : -5;
+              else sc += 10;
+            } else if (c.value !== 'wild') {
+              sc += parseInt(c.value, 10) || 0;
+            }
+            return sc;
+          };
+          chosen = [...playable].sort((a, b) => scoreCard(b) - scoreCard(a))[0];
+        }
+
         const nextHands = hands.map((h, idx) =>
           idx === currentPlayer ? h.filter((c) => c.id !== chosen.id) : [...h]
         );
@@ -406,10 +437,12 @@ export const UnoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) 
             ? COLORS[Math.floor(Math.random() * 4)]
             : (chosen.color as 'red' | 'blue' | 'green' | 'yellow');
 
-        if (chosen.color === 'wild' && nextHands[currentPlayer].length > 0) {
+        if (chosen.color === 'wild' && nextHands[currentPlayer].length > 0 && difficulty !== 'easy') {
           const counts: Record<string, number> = { red: 0, blue: 0, green: 0, yellow: 0 };
           for (const c of nextHands[currentPlayer]) {
-            if (c.color !== 'wild') counts[c.color]++;
+            if (c.color !== 'wild') {
+              counts[c.color] += difficulty === 'extreme' && (c.value === 'draw2' || c.value === 'skip') ? 2 : 1;
+            }
           }
           nextColor = COLORS.reduce((a, b) => (counts[a] >= counts[b] ? a : b));
         }
@@ -430,7 +463,7 @@ export const UnoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) 
     }, 680);
 
     return () => clearTimeout(timer);
-  }, [phase, mode, currentPlayer, pendingWildCard, hands, discardPile, activeColor, drawPile, direction, advanceTurn]);
+  }, [phase, mode, currentPlayer, pendingWildCard, hands, discardPile, activeColor, drawPile, direction, difficulty, advanceTurn]);
 
   const topCard = discardPile[discardPile.length - 1];
   const myHand = hands[myIdx] ?? [];
@@ -479,54 +512,54 @@ export const UnoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) 
         </div>
       }
     >
-      <div className="frame-mahogany w-full max-w-4xl h-full max-h-[680px] rounded-[28px] p-2 sm:p-3 border border-amber-200/15">
-        <div className="table-felt-green w-full h-full rounded-[22px] border border-black/45 shadow-[inset_0_4px_16px_rgba(0,0,0,0.65)] p-4 md:p-6 flex flex-col justify-between relative overflow-hidden">
+      <div className="frame-mahogany w-full max-w-4xl sm:h-full sm:max-h-[680px] rounded-[24px] sm:rounded-[28px] p-2 sm:p-3 border border-amber-200/15">
+        <div className="table-felt-green w-full h-full rounded-[18px] sm:rounded-[22px] border border-black/45 shadow-[inset_0_4px_16px_rgba(0,0,0,0.65)] p-3 sm:p-4 md:p-6 flex flex-col justify-between gap-3 relative overflow-hidden">
           {/* Opponents Bar with mini card stacks */}
-          <div className="flex items-center justify-center sm:justify-between gap-2 flex-wrap">
+          <div className="flex items-center justify-center sm:justify-between gap-1.5 sm:gap-2 flex-wrap">
             {hands.map((h, idx) => {
               if (idx === myIdx) return null;
               const label =
                 mode === 'online' && onlineSession
                   ? onlineSession.room.players[idx]?.name ?? `Joueur ${idx + 1}`
                   : BOT_NAMES[idx];
-              const cardBackShow = Math.min(5, h.length);
+              const cardBackShow = Math.min(4, h.length);
               return (
                 <div
                   key={idx}
-                  className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-2.5 shadow-md ${
+                  className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border text-[11px] sm:text-xs font-semibold flex items-center gap-2 shadow-md ${
                     currentPlayer === idx
                       ? 'bg-amber-400 text-slate-950 border-amber-200'
                       : 'bg-black/35 text-slate-200 border-white/10'
                   }`}
                 >
-                  <div className="flex items-center -space-x-2" aria-hidden="true">
+                  <div className="hidden sm:flex items-center -space-x-2" aria-hidden="true">
                     {Array.from({ length: cardBackShow }).map((_, ci) => (
                       <span key={ci} className="w-3 h-4.5 rounded-[3px] bg-slate-900 border border-white/75 shadow-xs" />
                     ))}
                   </div>
-                  <span>{label} · {h.length}</span>
+                  <span className="whitespace-nowrap">{label} · {h.length}</span>
                 </div>
               );
             })}
           </div>
 
           {/* Center Table */}
-          <div className="flex flex-col items-center justify-center gap-4 my-2">
-            <div className="flex items-center justify-center gap-7 md:gap-12">
+          <div className="flex flex-col items-center justify-center gap-3 sm:gap-4 my-1 sm:my-2">
+            <div className="flex items-center justify-center gap-5 sm:gap-7 md:gap-12">
               {/* Realistic Stacked Draw Deck */}
               <button
                 type="button"
                 onClick={handlePlayerDraw}
                 disabled={currentPlayer !== myIdx || !!pendingWildCard}
-                className={`relative w-20 h-28 md:w-24 md:h-36 rounded-xl bg-white p-[3px] shadow-[4px_6px_0_rgba(15,23,42,0.85),6px_12px_20px_rgba(0,0,0,0.6)] transition-transform ${
+                className={`relative w-[72px] h-[104px] sm:w-20 sm:h-28 md:w-24 md:h-36 rounded-xl bg-white p-[3px] shadow-[4px_6px_0_rgba(15,23,42,0.85),6px_12px_20px_rgba(0,0,0,0.6)] transition-transform ${
                   currentPlayer === myIdx && !pendingWildCard
                     ? 'hover:-translate-y-1.5 cursor-pointer ring-2 ring-amber-400/75'
                     : 'opacity-85 cursor-default'
                 }`}
               >
                 <div className="w-full h-full rounded-[9px] bg-gradient-to-br from-slate-900 via-[#111827] to-black flex flex-col items-center justify-center relative overflow-hidden">
-                  <div className="w-16 h-11 rounded-full bg-gradient-to-br from-red-500 to-red-700 -rotate-20 border-2 border-white/80 flex items-center justify-center shadow-md">
-                    <span className="font-display font-black text-base text-amber-300 tracking-wider drop-shadow">UNO</span>
+                  <div className="w-14 h-9 sm:w-16 sm:h-11 rounded-full bg-gradient-to-br from-red-500 to-red-700 -rotate-20 border-2 border-white/80 flex items-center justify-center shadow-md">
+                    <span className="font-display font-black text-sm sm:text-base text-amber-300 tracking-wider drop-shadow">UNO</span>
                   </div>
                   <span className="absolute bottom-1.5 text-[10px] text-slate-300 font-mono-num">{drawPile.length}</span>
                 </div>
@@ -534,7 +567,7 @@ export const UnoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) 
 
               {/* Center Discard Card */}
               {topCard && (
-                <div className="relative w-20 h-28 md:w-24 md:h-36 animate-card-deal">
+                <div className="relative w-[72px] h-[104px] sm:w-20 sm:h-28 md:w-24 md:h-36 animate-card-deal">
                   <UnoCardVisual
                     color={topCard.color}
                     value={topCard.value}
@@ -545,15 +578,15 @@ export const UnoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) 
               )}
             </div>
 
-            <div className="px-4 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs md:text-sm text-emerald-100 text-center font-medium shadow-inner">
+            <div className="px-3.5 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs sm:text-sm text-emerald-100 text-center font-medium shadow-inner leading-snug max-w-full">
               {logMsg}
             </div>
           </div>
 
           {/* Player Hand & UNO Shout */}
           <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <span className={`text-xs font-semibold px-3 py-1 rounded-lg shadow ${currentPlayer === myIdx ? 'bg-amber-400 text-slate-950' : 'bg-black/35 text-slate-200'}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className={`text-xs font-semibold px-3 py-1 rounded-lg shadow whitespace-nowrap ${currentPlayer === myIdx ? 'bg-amber-400 text-slate-950' : 'bg-black/35 text-slate-200'}`}>
                 {currentPlayer === myIdx ? 'Votre tour' : 'Patientez...'} ({myHand.length} cartes)
               </span>
 
@@ -565,13 +598,13 @@ export const UnoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) 
                     setCalledUno(true);
                   }}
                   disabled={calledUno}
-                  className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shadow-md ${
+                  className={`inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shadow-md whitespace-nowrap ${
                     calledUno
                       ? 'bg-emerald-400 text-slate-950'
                       : 'bg-rose-600 hover:bg-rose-500 text-white animate-pulse'
                   }`}
                 >
-                  <Megaphone className="w-3.5 h-3.5" />
+                  <Megaphone className="w-3.5 h-3.5 shrink-0" />
                   <span>{calledUno ? 'UNO annoncé !' : 'Crier UNO !'}</span>
                 </button>
               )}

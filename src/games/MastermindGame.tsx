@@ -5,7 +5,6 @@ import { sound } from '../utils/sound';
 import { recordGameResult } from '../utils/storage';
 
 const META = GAMES_CATALOG.find((g) => g.id === 'mastermind')!;
-const MAX_ROWS = 10;
 
 const PEG_COLORS = [
   { id: 0, name: 'Rouge', bg: 'from-rose-400 via-red-600 to-rose-900 border-rose-300' },
@@ -67,8 +66,10 @@ export const MastermindGame: React.FC<{ onBackToHub: () => void }> = ({ onBackTo
   const [activeSlot, setActiveSlot] = useState<number>(0);
   const [result, setResult] = useState<GameResult | null>(null);
 
+  const maxRows = difficulty === 'hard' ? 8 : difficulty === 'extreme' ? 6 : 10;
+
   const resetGame = useCallback(() => {
-    setSecret(createSecret(difficulty === 'medium'));
+    setSecret(createSecret(difficulty !== 'easy'));
     setRows([]);
     setDraft([0, 1, 2, 3]);
     setActiveSlot(0);
@@ -99,7 +100,7 @@ export const MastermindGame: React.FC<{ onBackToHub: () => void }> = ({ onBackTo
         scoreLabel: 'Tentatives',
       });
       setTimeout(() => setPhase('GAME_OVER'), 400);
-    } else if (nextRows.length >= MAX_ROWS) {
+    } else if (nextRows.length >= maxRows) {
       sound.playLose();
       recordGameResult('mastermind', false);
       setResult({
@@ -127,7 +128,7 @@ export const MastermindGame: React.FC<{ onBackToHub: () => void }> = ({ onBackTo
       result={result}
       hudCenter={
         <div className="flex items-center gap-3 text-xs md:text-sm font-mono-num">
-          <span className="text-amber-300 font-bold">Essai {Math.min(rows.length + 1, MAX_ROWS)}/{MAX_ROWS}</span>
+          <span className="text-amber-300 font-bold">Essai {Math.min(rows.length + 1, maxRows)}/{maxRows}</span>
           <span className="text-slate-600">·</span>
           <span className="text-slate-400">
             {difficulty === 'easy' ? 'Couleurs uniques' : 'Doublons autorisés'}
@@ -138,7 +139,7 @@ export const MastermindGame: React.FC<{ onBackToHub: () => void }> = ({ onBackTo
       <div className="flex flex-col items-center gap-3 w-full max-w-[400px]">
         <div className="w-full frame-walnut rounded-2xl p-3">
           <div className="w-full rounded-xl bg-[#101829] border border-white/10 p-3 space-y-1.5">
-            {Array.from({ length: MAX_ROWS }).map((_, rIdx) => {
+            {Array.from({ length: maxRows }).map((_, rIdx) => {
               const row = rows[rIdx];
               const isCurrent = rIdx === rows.length;
               return (

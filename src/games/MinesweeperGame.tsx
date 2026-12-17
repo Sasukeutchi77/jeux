@@ -64,8 +64,22 @@ export const MinesweeperGame: React.FC<{ onBackToHub: () => void }> = ({ onBackT
   const [mode, setMode] = useState<GameMode>('solo');
   const [difficulty, setDifficulty] = useState<Difficulty>('easy');
 
-  const size = difficulty === 'easy' ? 9 : 12;
-  const mineCount = difficulty === 'easy' ? 10 : 22;
+  const size =
+    difficulty === 'easy'
+      ? 9
+      : difficulty === 'medium'
+      ? 10
+      : difficulty === 'hard'
+      ? 12
+      : 14;
+  const mineCount =
+    difficulty === 'easy'
+      ? 10
+      : difficulty === 'medium'
+      ? 15
+      : difficulty === 'hard'
+      ? 22
+      : 34;
 
   const [grid, setGrid] = useState<Cell[][]>(() => createBlankGrid(9));
   const [generated, setGenerated] = useState(false);
@@ -74,7 +88,14 @@ export const MinesweeperGame: React.FC<{ onBackToHub: () => void }> = ({ onBackT
   const [result, setResult] = useState<GameResult | null>(null);
 
   const resetGame = useCallback(() => {
-    const s = difficulty === 'easy' ? 9 : 12;
+    const s =
+      difficulty === 'easy'
+        ? 9
+        : difficulty === 'medium'
+        ? 10
+        : difficulty === 'hard'
+        ? 12
+        : 14;
     setGrid(createBlankGrid(s));
     setGenerated(false);
     setFlagMode(false);
@@ -241,9 +262,9 @@ export const MinesweeperGame: React.FC<{ onBackToHub: () => void }> = ({ onBackT
           </div>
         </div>
 
-        <div className="w-full aspect-square rounded-2xl bg-gradient-to-b from-[#2A364F] to-[#1A2336] border-2 border-slate-500/35 p-2.5 shadow-[0_22px_45px_-12px_rgba(0,0,0,0.85)]">
+        <div className="w-full aspect-square rounded-2xl bg-gradient-to-b from-[#2A364F] to-[#1A2336] border-2 border-slate-500/35 p-2 sm:p-2.5 shadow-[0_22px_45px_-12px_rgba(0,0,0,0.85)]">
           <div
-            className="grid gap-1 w-full h-full"
+            className={`grid w-full h-full ${size >= 12 ? 'gap-0.5 sm:gap-1' : 'gap-1'}`}
             style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
           >
             {grid.map((row, r) =>
@@ -256,8 +277,12 @@ export const MinesweeperGame: React.FC<{ onBackToHub: () => void }> = ({ onBackT
                     e.preventDefault();
                     toggleFlag(r, c);
                   }}
-                  className={`rounded-[5px] flex items-center justify-center font-mono-num font-extrabold transition-all duration-100 ${
-                    size === 12 ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'
+                  className={`rounded-[4px] sm:rounded-[5px] flex items-center justify-center font-mono-num font-extrabold transition-all duration-100 ${
+                    size >= 14
+                      ? 'text-[10px] sm:text-xs'
+                      : size >= 12
+                      ? 'text-xs sm:text-sm'
+                      : 'text-sm sm:text-base'
                   } ${
                     cell.revealed
                       ? cell.mine
@@ -269,13 +294,17 @@ export const MinesweeperGame: React.FC<{ onBackToHub: () => void }> = ({ onBackT
                   {cell.revealed ? (
                     cell.mine ? (
                       <div className="relative flex items-center justify-center">
-                        <Bomb className="w-4 h-4 drop-shadow" />
+                        <Bomb className={size >= 14 ? 'w-3 h-3 sm:w-3.5 sm:h-3.5 drop-shadow' : 'w-4 h-4 drop-shadow'} />
                       </div>
                     ) : cell.adj > 0 ? (
                       <span className={`${NUM_COLORS[cell.adj]} drop-shadow-xs`}>{cell.adj}</span>
                     ) : null
                   ) : cell.flagged ? (
-                    <Flag className="w-3.5 h-3.5 text-rose-400 fill-rose-500 drop-shadow" />
+                    <Flag
+                      className={`${
+                        size >= 14 ? 'w-3 h-3 sm:w-3.5 sm:h-3.5' : 'w-3.5 h-3.5'
+                      } text-rose-400 fill-rose-500 drop-shadow`}
+                    />
                   ) : null}
                 </button>
               ))

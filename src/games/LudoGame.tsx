@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Dices, Star } from 'lucide-react';
 import { GameShell, type ShellPhase, type Difficulty, type GameResult } from '../components/GameShell';
-import { RealisticDie } from '../components/RealisticPieces';
+import { RealisticDie, LudoPawnSvg } from '../components/RealisticPieces';
 import { GAMES_CATALOG, type GameMode } from '../types/games';
 import { sound } from '../utils/sound';
 import { recordGameResult } from '../utils/storage';
@@ -190,29 +190,52 @@ export const LudoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub })
       const movable = getMovableIndices(2, diceVal, pawns);
       if (movable.length === 0) return;
       const t = setTimeout(() => {
-        // Prefer deploying or capturing or furthest pawn
         let chosen = movable[0];
-        let bestScore = -999;
-        for (const idx of movable) {
-          const cur = pawns[1][idx];
-          const nxt = cur === -1 ? 0 : cur + diceVal;
-          let sc = nxt;
-          if (cur === -1) sc += 30;
-          if (nxt === 56) sc += 60;
-          if (nxt < 51) {
-            const tr = getTrackIndex(2, nxt);
-            if (pawns[0].some((p1) => p1 >= 0 && p1 < 51 && getTrackIndex(1, p1) === tr)) sc += 80;
-          }
-          if (sc > bestScore) {
-            bestScore = sc;
-            chosen = idx;
+        if (difficulty === 'easy') {
+          chosen = movable[Math.floor(Math.random() * movable.length)];
+        } else {
+          let bestScore = -9999;
+          for (const idx of movable) {
+            const cur = pawns[1][idx];
+            const nxt = cur === -1 ? 0 : cur + diceVal;
+            let sc = nxt;
+            if (difficulty === 'medium') {
+              sc += (cur === -1 ? 20 : 0) + (nxt === 56 ? 40 : 0) + Math.random() * 35;
+            } else {
+              if (cur === -1) sc += difficulty === 'extreme' ? 45 : 30;
+              if (nxt === 56) sc += difficulty === 'extreme' ? 120 : 60;
+              if (nxt >= 51 && nxt < 56) sc += 30;
+              if (nxt < 51) {
+                const tr = getTrackIndex(2, nxt);
+                const isSafe = SAFE_TRACK_INDICES.has(tr);
+                if (!isSafe && pawns[0].some((p1) => p1 >= 0 && p1 < 51 && getTrackIndex(1, p1) === tr)) {
+                  sc += difficulty === 'extreme' ? 110 : 80;
+                }
+                if (difficulty === 'extreme') {
+                  if (isSafe) sc += 35;
+                  const curTr = cur >= 0 && cur < 51 ? getTrackIndex(2, cur) : -1;
+                  if (curTr >= 0 && SAFE_TRACK_INDICES.has(curTr)) sc -= 18;
+                  const inDanger = pawns[0].some((p1) => {
+                    if (p1 < 0 || p1 >= 51) return false;
+                    const p1Tr = getTrackIndex(1, p1);
+                    const dist = (tr - p1Tr + 52) % 52;
+                    return dist >= 1 && dist <= 6 && !isSafe;
+                  });
+                  if (inDanger) sc -= 35;
+                }
+              }
+            }
+            if (sc > bestScore) {
+              bestScore = sc;
+              chosen = idx;
+            }
           }
         }
         movePawn(2, chosen, diceVal);
       }, 500);
       return () => clearTimeout(t);
     }
-  }, [phase, mode, turn, diceVal, pawns, rollDice, movePawn]);
+  }, [phase, mode, turn, diceVal, pawns, difficulty, rollDice, movePawn]);
 
   const movableForHuman =
     diceVal !== null && !(mode === 'ai' && turn === 2) ? getMovableIndices(turn, diceVal, pawns) : [];
@@ -245,9 +268,11 @@ export const LudoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub })
       }
     >
       <div className="flex flex-col items-center gap-3 w-full max-w-[530px]">
-        <div className="w-full flex items-center justify-between gap-3">
-          <span className="text-xs md:text-sm font-medium text-slate-200 truncate">{statusMsg}</span>
-          <div className="flex items-center gap-2.5 shrink-0">
+        <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-[#11192A]/80 border border-white/10 rounded-xl px-3.5 py-2.5">
+          <span className="text-xs sm:text-sm font-medium text-slate-200 leading-snug text-center sm:text-left">
+            {statusMsg}
+          </span>
+          <div className="flex items-center justify-center sm:justify-end gap-2.5 shrink-0">
             {diceVal !== null && (
               <div className="w-10 h-10 shrink-0">
                 <RealisticDie value={diceVal} rolling disabled sizeClass="w-10 h-10" />
@@ -257,13 +282,13 @@ export const LudoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub })
               type="button"
               onClick={rollDice}
               disabled={diceVal !== null || (mode === 'ai' && turn === 2)}
-              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-xs md:text-sm transition ${
+              className={`shrink-0 min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-xs md:text-sm transition whitespace-nowrap ${
                 diceVal === null && !(mode === 'ai' && turn === 2)
                   ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md cursor-pointer'
                   : 'bg-[#161F33] text-slate-400 border border-white/10 cursor-default'
               }`}
             >
-              <Dices className="w-4 h-4" />
+              <Dices className="w-4 h-4 shrink-0" />
               <span>{diceVal !== null ? `Dé : ${diceVal}` : 'Lancer le dé'}</span>
             </button>
           </div>
@@ -325,11 +350,14 @@ export const LudoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub })
                           key={`p1-${p.idx}`}
                           type="button"
                           onClick={() => canMove && diceVal !== null && movePawn(1, p.idx, diceVal)}
-                          className={`w-[84%] h-[84%] rounded-full bg-gradient-to-b from-rose-300 via-rose-500 to-rose-800 border-2 border-white shadow-[0_3px_5px_rgba(0,0,0,0.6)] flex items-center justify-center transition-transform ${
-                            canMove ? 'ring-2 ring-amber-300 scale-125 cursor-pointer animate-pulse z-10' : 'cursor-default'
+                          className={`w-[92%] h-[92%] rounded-full flex items-center justify-center transition-transform ${
+                            canMove
+                              ? 'ring-2 ring-amber-300 bg-amber-300/20 scale-125 cursor-pointer animate-pulse z-10'
+                              : 'cursor-default'
                           }`}
+                          aria-label={`Pion rouge ${p.idx + 1}`}
                         >
-                          <span className="w-[45%] h-[45%] rounded-full bg-white/35" />
+                          <LudoPawnSvg color="red" className="w-full h-full" />
                         </button>
                       );
                     })}
@@ -340,11 +368,14 @@ export const LudoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub })
                           key={`p2-${p.idx}`}
                           type="button"
                           onClick={() => canMove && diceVal !== null && movePawn(2, p.idx, diceVal)}
-                          className={`w-[84%] h-[84%] rounded-full bg-gradient-to-b from-sky-300 via-sky-500 to-blue-800 border-2 border-white shadow-[0_3px_5px_rgba(0,0,0,0.6)] flex items-center justify-center transition-transform ${
-                            canMove ? 'ring-2 ring-amber-300 scale-125 cursor-pointer animate-pulse z-10' : 'cursor-default'
+                          className={`w-[92%] h-[92%] rounded-full flex items-center justify-center transition-transform ${
+                            canMove
+                              ? 'ring-2 ring-amber-300 bg-amber-300/20 scale-125 cursor-pointer animate-pulse z-10'
+                              : 'cursor-default'
                           }`}
+                          aria-label={`Pion bleu ${p.idx + 1}`}
                         >
-                          <span className="w-[45%] h-[45%] rounded-full bg-white/35" />
+                          <LudoPawnSvg color="blue" className="w-full h-full" />
                         </button>
                       );
                     })}
@@ -354,12 +385,18 @@ export const LudoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub })
 
               {/* 4-Triangle Central Home Jewel */}
               <div className="pointer-events-none absolute top-[40%] left-[40%] w-[20%] h-[20%] z-10 p-[1px]">
-                <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow">
-                  <polygon points="0,0 50,50 0,100" fill="#10B981" stroke="#0F172A" strokeWidth="2" />
-                  <polygon points="0,0 100,0 50,50" fill="#3B82F6" stroke="#0F172A" strokeWidth="2" />
-                  <polygon points="100,0 100,100 50,50" fill="#F59E0B" stroke="#0F172A" strokeWidth="2" />
-                  <polygon points="0,100 100,100 50,50" fill="#EF4444" stroke="#0F172A" strokeWidth="2" />
-                  <circle cx="50" cy="50" r="14" fill="#FAF4E8" stroke="#0F172A" strokeWidth="2.5" />
+                <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-md">
+                  <polygon points="0,0 50,50 0,100" fill="#059669" stroke="#0F172A" strokeWidth="2.5" />
+                  <polygon points="0,0 100,0 50,50" fill="#2563EB" stroke="#0F172A" strokeWidth="2.5" />
+                  <polygon points="100,0 100,100 50,50" fill="#D97706" stroke="#0F172A" strokeWidth="2.5" />
+                  <polygon points="0,100 100,100 50,50" fill="#DC2626" stroke="#0F172A" strokeWidth="2.5" />
+                  <circle cx="50" cy="50" r="16" fill="#FEF3C7" stroke="#0F172A" strokeWidth="2.5" />
+                  <polygon
+                    points="50,38 53,46 61,46 55,51 57,59 50,54 43,59 45,51 39,46 47,46"
+                    fill="#D97706"
+                    stroke="#78350F"
+                    strokeWidth="1"
+                  />
                 </svg>
               </div>
             </div>

@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { GameShell, type ShellPhase, type Difficulty, type GameResult } from '../components/GameShell';
-import { PlayingCardBack, PlayingCardVisual, type CardSuit } from '../components/RealisticPieces';
+import { PlayingCardBack, PlayingCardVisual, CasinoChipSvg, type CardSuit } from '../components/RealisticPieces';
 import { GAMES_CATALOG, type GameMode } from '../types/games';
 import { sound } from '../utils/sound';
 import { recordGameResult, getGameStats } from '../utils/storage';
@@ -254,9 +254,17 @@ export const BlackjackGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToH
               </div>
             </div>
 
-            {/* Table Banner */}
-            <div className="text-center py-2 px-4 rounded-xl bg-black/30 border border-amber-300/20 text-xs sm:text-sm text-amber-200 font-medium">
-              {message}
+            {/* Table Felt Betting Circle & Banner */}
+            <div className="flex flex-col items-center gap-2">
+              <div className="text-[10px] tracking-[0.2em] uppercase text-amber-200/50 font-semibold text-center">
+                Blackjack Paie 3 Pour 2 · Le Croupier Tire À 16
+              </div>
+              <div className="w-full flex items-center justify-center gap-3 py-2 px-4 rounded-xl bg-black/30 border border-amber-300/20 text-xs sm:text-sm text-amber-200 font-medium">
+                <div className="shrink-0">
+                  <CasinoChipSvg value={bet as 10 | 25 | 50 | 100} className="w-8 h-8" />
+                </div>
+                <span className="text-center">{message}</span>
+              </div>
             </div>
 
             {/* Player Area */}
@@ -282,7 +290,7 @@ export const BlackjackGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToH
         {/* Controls */}
         {roundStage !== 'player' ? (
           <div className="flex flex-wrap items-center justify-center gap-2.5 w-full">
-            {[10, 25, 50, 100].map((chip) => (
+            {([10, 25, 50, 100] as const).map((chip) => (
               <button
                 key={chip}
                 type="button"
@@ -291,13 +299,12 @@ export const BlackjackGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToH
                   sound.playClick();
                   setBet(chip);
                 }}
-                className={`w-11 h-11 rounded-full font-mono-num font-bold text-xs border-2 border-dashed transition-transform cursor-pointer ${
-                  bet === chip
-                    ? 'bg-amber-500 text-slate-950 border-white scale-110 shadow-lg'
-                    : 'bg-[#161F33] text-slate-200 border-amber-400/50 hover:border-amber-300 disabled:opacity-35'
+                className={`rounded-full p-0.5 transition-transform cursor-pointer disabled:opacity-35 ${
+                  bet === chip ? 'ring-2 ring-amber-300 scale-110' : 'hover:scale-105'
                 }`}
+                aria-label={`Miser ${chip} jetons`}
               >
-                {chip}
+                <CasinoChipSvg value={chip} className="w-11 h-11" />
               </button>
             ))}
             <button

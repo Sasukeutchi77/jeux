@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { Lock } from 'lucide-react';
 
 /* =========================================================================
@@ -453,6 +453,446 @@ export const PlayingCardVisual: React.FC<{
         </div>
       )}
     </div>
+  );
+};
+
+/* =========================================================================
+   6. REALISTIC TOP-DOWN NAVAL VESSELS (Bataille Navale)
+   ========================================================================= */
+
+export type NavalShipId = 'carrier' | 'battleship' | 'cruiser' | 'submarine' | 'destroyer';
+
+const SHIP_LENGTHS: Record<NavalShipId, number> = {
+  carrier: 5,
+  battleship: 4,
+  cruiser: 3,
+  submarine: 3,
+  destroyer: 2,
+};
+
+export const BattleshipVesselSvg: React.FC<{
+  shipId: NavalShipId;
+  horizontal?: boolean;
+  sunk?: boolean;
+  preview?: 'valid' | 'invalid';
+  className?: string;
+}> = ({ shipId, horizontal = true, sunk = false, preview, className = 'w-full h-full' }) => {
+  const rawUid = useId();
+  const uid = rawUid.replace(/:/g, '');
+  const len = SHIP_LENGTHS[shipId];
+  const W = len * 100;
+  const H = 100;
+
+  const hullLight = sunk ? '#475569' : '#94A3B8';
+  const hullMid = sunk ? '#1E293B' : '#64748B';
+  const hullDark = sunk ? '#090E17' : '#334155';
+  const deckColor = sunk ? '#1E2430' : '#475569';
+  const teakLight = sunk ? '#4A3628' : '#C89B62';
+  const teakDark = sunk ? '#2B1F17' : '#9A6F3C';
+  const turretFill = sunk ? '#334155' : '#CBD5E1';
+  const turretStroke = sunk ? '#0F172A' : '#1E293B';
+
+  const opacityCls = preview === 'valid'
+    ? 'opacity-80 drop-shadow-[0_0_10px_rgba(34,211,238,0.85)]'
+    : preview === 'invalid'
+    ? 'opacity-65 drop-shadow-[0_0_10px_rgba(244,63,94,0.9)] hue-rotate-[-35deg] saturate-150'
+    : sunk
+    ? 'opacity-90 drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)]'
+    : 'drop-shadow-[0_5px_9px_rgba(0,0,0,0.68)]';
+
+  return (
+    <svg
+      viewBox={horizontal ? `0 0 ${W} ${H}` : `0 0 ${H} ${W}`}
+      preserveAspectRatio="none"
+      className={`${className} select-none pointer-events-none ${opacityCls}`}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={`hull-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor={hullLight} />
+          <stop offset="48%" stopColor={hullMid} />
+          <stop offset="100%" stopColor={hullDark} />
+        </linearGradient>
+        <linearGradient id={`teak-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor={teakDark} />
+          <stop offset="50%" stopColor={teakLight} />
+          <stop offset="100%" stopColor={teakDark} />
+        </linearGradient>
+        <linearGradient id={`sub-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor={sunk ? '#334155' : '#475569'} />
+          <stop offset="38%" stopColor={sunk ? '#1E293B' : '#1E293B'} />
+          <stop offset="100%" stopColor="#020617" />
+        </linearGradient>
+        <linearGradient id={`wake-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="rgba(186,230,253,0.45)" />
+          <stop offset="100%" stopColor="rgba(186,230,253,0)" />
+        </linearGradient>
+      </defs>
+
+      <g transform={horizontal ? undefined : `translate(${H}, 0) rotate(90)`}>
+        {/* Water Wake Trail behind stern (left side) */}
+        {!preview && (
+          <g opacity={sunk ? 0.15 : 0.72}>
+            <path
+              d={`M 26 30 Q 8 24 0 18 L 0 82 Q 8 76 26 70 Z`}
+              fill={`url(#wake-${uid})`}
+            />
+            <path
+              d={`M ${W - 30} 50 Q ${W - 10} 26 ${W - 42} 14 M ${W - 30} 50 Q ${W - 10} 74 ${W - 42} 86`}
+              stroke="rgba(224,242,254,0.48)"
+              strokeWidth="2.5"
+              fill="none"
+              strokeLinecap="round"
+            />
+          </g>
+        )}
+
+        {/* ==================== 1. PORTE-AVIONS (500 x 100) ==================== */}
+        {shipId === 'carrier' && (
+          <g>
+            {/* Submerged Lower Hull Shadow */}
+            <path
+              d="M 18 24 L 468 20 L 494 50 L 468 80 L 18 76 Z"
+              fill="rgba(2, 6, 23, 0.55)"
+              transform="translate(0, 4)"
+            />
+            {/* Lower Steel Hull */}
+            <path
+              d="M 16 24 L 470 20 L 493 50 L 470 80 L 16 76 C 10 62 10 38 16 24 Z"
+              fill={`url(#hull-${uid})`}
+              stroke="#0F172A"
+              strokeWidth="2"
+            />
+            {/* Cantilevered Angled Flight Deck */}
+            <path
+              d="M 20 18 L 285 12 L 365 8 L 468 18 L 486 44 L 486 58 L 466 84 L 180 88 L 95 82 L 20 78 Z"
+              fill={sunk ? '#1E242E' : '#334155'}
+              stroke="#CBD5E1"
+              strokeOpacity="0.45"
+              strokeWidth="1.8"
+            />
+            {/* Runway Non-Skid Texture & Angled Landing Strip */}
+            <path
+              d="M 38 28 L 450 26 L 450 72 L 175 78 L 38 66 Z"
+              fill={sunk ? '#141923' : '#263244'}
+            />
+            {/* Angled Runway White & Amber Markings */}
+            <line x1="42" y1="54" x2="365" y2="21" stroke="#F8FAFC" strokeWidth="2.4" strokeDasharray="16 10" strokeOpacity={sunk ? 0.25 : 0.85} />
+            <line x1="40" y1="68" x2="375" y2="33" stroke="#F59E0B" strokeWidth="1.6" strokeOpacity={sunk ? 0.25 : 0.75} />
+            <line x1="36" y1="36" x2="352" y2="11" stroke="#EF4444" strokeWidth="1.5" strokeOpacity={sunk ? 0.2 : 0.7} />
+            {/* Bow Catapult Tracks */}
+            <line x1="335" y1="43" x2="474" y2="43" stroke="#E2E8F0" strokeWidth="1.8" strokeDasharray="8 6" strokeOpacity="0.65" />
+            <line x1="335" y1="59" x2="474" y2="59" stroke="#E2E8F0" strokeWidth="1.8" strokeDasharray="8 6" strokeOpacity="0.65" />
+            {/* Elevator Platform Notches */}
+            <rect x="295" y="75" width="38" height="11" rx="1.5" fill="#475569" stroke="#94A3B8" strokeWidth="1" />
+            <rect x="115" y="13" width="34" height="10" rx="1.5" fill="#475569" stroke="#94A3B8" strokeWidth="1" />
+            {/* Starboard Control Island / Superstructure */}
+            <g transform="translate(215, 64)">
+              <rect x="0" y="0" width="66" height="20" rx="4" fill="#94A3B8" stroke="#0F172A" strokeWidth="1.6" />
+              <rect x="10" y="3" width="26" height="14" rx="2" fill="#CBD5E1" stroke="#334155" strokeWidth="1" />
+              <rect x="40" y="4" width="16" height="11" rx="2" fill="#1E293B" />
+              <circle cx="24" cy="10" r="4.5" fill="#E2E8F0" stroke="#0F172A" strokeWidth="1" />
+              <line x1="24" y1="5" x2="24" y2="15" stroke="#0F172A" strokeWidth="1.2" />
+            </g>
+            {/* Parked Swept-Wing Fighter Jets on Deck */}
+            {!sunk && (
+              <>
+                <g transform="translate(390, 29) rotate(-18)">
+                  <polygon points="14,0 -6,-7 -3,0 -6,7" fill="#E2E8F0" stroke="#0F172A" strokeWidth="0.9" />
+                  <polygon points="-4,-3 -10,-5 -8,0 -10,5 -4,3" fill="#94A3B8" />
+                </g>
+                <g transform="translate(155, 29) rotate(14)">
+                  <polygon points="14,0 -6,-7 -3,0 -6,7" fill="#CBD5E1" stroke="#0F172A" strokeWidth="0.9" />
+                  <polygon points="-4,-3 -10,-5 -8,0 -10,5 -4,3" fill="#64748B" />
+                </g>
+                <g transform="translate(340, 70) rotate(-32)">
+                  <polygon points="13,0 -6,-6.5 -3,0 -6,6.5" fill="#E2E8F0" stroke="#0F172A" strokeWidth="0.9" />
+                </g>
+              </>
+            )}
+          </g>
+        )}
+
+        {/* ==================== 2. CUIRASSE / CROISEUR (400 x 100) ==================== */}
+        {shipId === 'battleship' && (
+          <g>
+            {/* Armored Steel Hull */}
+            <path
+              d="M 14 28 C 60 15 245 14 315 22 C 355 27 380 39 394 50 C 380 61 355 73 315 78 C 245 86 60 85 14 72 C 7 60 7 40 14 28 Z"
+              fill={`url(#hull-${uid})`}
+              stroke="#0F172A"
+              strokeWidth="2.2"
+            />
+            {/* Teak Wooden Main Deck */}
+            <path
+              d="M 24 33 C 68 23 240 22 308 28 C 340 33 364 42 377 50 C 364 58 340 67 308 72 C 240 78 68 77 24 67 Z"
+              fill={`url(#teak-${uid})`}
+              stroke="#475569"
+              strokeWidth="1.5"
+            />
+            {/* Anchor Chains & Bow Capstan */}
+            <line x1="335" y1="45" x2="365" y2="48" stroke="#1E293B" strokeWidth="1.6" strokeDasharray="3 2" />
+            <line x1="335" y1="55" x2="365" y2="52" stroke="#1E293B" strokeWidth="1.6" strokeDasharray="3 2" />
+            {/* Fore Main Dual-Gun Turret #1 */}
+            <g transform="translate(302, 50)">
+              <circle cx="0" cy="0" r="14" fill="#64748B" stroke="#0F172A" strokeWidth="1.4" />
+              <line x1="8" y1="-4.5" x2="36" y2="-4.5" stroke="#1E293B" strokeWidth="3.2" strokeLinecap="round" />
+              <line x1="8" y1="4.5" x2="36" y2="4.5" stroke="#1E293B" strokeWidth="3.2" strokeLinecap="round" />
+              <rect x="-11" y="-9.5" width="21" height="19" rx="5" fill={turretFill} stroke={turretStroke} strokeWidth="1.5" />
+            </g>
+            {/* Fore Elevated Dual-Gun Turret #2 */}
+            <g transform="translate(256, 50)">
+              <circle cx="0" cy="0" r="13" fill="#475569" stroke="#0F172A" strokeWidth="1.4" />
+              <line x1="7" y1="-4" x2="32" y2="-4" stroke="#1E293B" strokeWidth="3" strokeLinecap="round" />
+              <line x1="7" y1="4" x2="32" y2="4" stroke="#1E293B" strokeWidth="3" strokeLinecap="round" />
+              <rect x="-10" y="-8.5" width="19" height="17" rx="4.5" fill={turretFill} stroke={turretStroke} strokeWidth="1.5" />
+            </g>
+            {/* Tiered Command Bridge, Citadel & Smokestack */}
+            <g transform="translate(132, 29)">
+              <rect x="0" y="2" width="102" height="38" rx="8" fill="#64748B" stroke="#0F172A" strokeWidth="1.6" />
+              <rect x="14" y="6" width="70" height="30" rx="6" fill="#94A3B8" stroke="#1E293B" strokeWidth="1.2" />
+              <rect x="52" y="10" width="24" height="22" rx="4" fill="#CBD5E1" stroke="#0F172A" strokeWidth="1.2" />
+              {/* Radar Bridge Wings */}
+              <rect x="58" y="-2" width="10" height="46" rx="2" fill="#E2E8F0" stroke="#334155" strokeWidth="1.1" />
+              {/* Smokestack Funnel */}
+              <ellipse cx="32" cy="21" rx="9" ry="7" fill="#334155" stroke="#0F172A" strokeWidth="1.4" />
+              <ellipse cx="32" cy="21" rx="5" ry="3.8" fill="#090D16" />
+              {/* Lifeboats */}
+              <ellipse cx="22" cy="4" rx="8" ry="3" fill="#F8FAFC" stroke="#334155" strokeWidth="0.9" />
+              <ellipse cx="22" cy="38" rx="8" ry="3" fill="#F8FAFC" stroke="#334155" strokeWidth="0.9" />
+            </g>
+            {/* Aft Gun Turret #3 */}
+            <g transform="translate(76, 50)">
+              <circle cx="0" cy="0" r="13.5" fill="#64748B" stroke="#0F172A" strokeWidth="1.4" />
+              <line x1="-8" y1="-4.5" x2="-34" y2="-4.5" stroke="#1E293B" strokeWidth="3.2" strokeLinecap="round" />
+              <line x1="-8" y1="4.5" x2="-34" y2="4.5" stroke="#1E293B" strokeWidth="3.2" strokeLinecap="round" />
+              <rect x="-10" y="-9" width="20" height="18" rx="5" fill={turretFill} stroke={turretStroke} strokeWidth="1.5" />
+            </g>
+          </g>
+        )}
+
+        {/* ==================== 3. CONTRE-TORPILLEUR (300 x 100) ==================== */}
+        {shipId === 'cruiser' && (
+          <g>
+            {/* Sleek Frigate/Destroyer Hull */}
+            <path
+              d="M 12 28 C 46 21 180 20 232 25 C 262 29 282 40 293 50 C 282 60 262 71 232 75 C 180 80 46 79 12 72 C 7 60 7 40 12 28 Z"
+              fill={`url(#hull-${uid})`}
+              stroke="#0F172A"
+              strokeWidth="2.2"
+            />
+            {/* Inner Steel Deck */}
+            <path
+              d="M 20 33 C 54 27 175 26 226 30 C 252 34 268 43 278 50 C 268 57 252 66 226 70 C 175 74 54 73 20 67 Z"
+              fill={deckColor}
+              stroke="#94A3B8"
+              strokeOpacity="0.3"
+              strokeWidth="1.2"
+            />
+            {/* Bow Gun Turret */}
+            <g transform="translate(236, 50)">
+              <circle cx="0" cy="0" r="10" fill="#475569" stroke="#0F172A" strokeWidth="1.2" />
+              <line x1="6" y1="0" x2="27" y2="0" stroke="#0F172A" strokeWidth="3.2" strokeLinecap="round" />
+              <rect x="-8" y="-7" width="15" height="14" rx="4" fill={turretFill} stroke={turretStroke} strokeWidth="1.4" />
+            </g>
+            {/* VLS Missile Silo Hatch Grid */}
+            <rect x="188" y="39" width="24" height="22" rx="2" fill="#334155" stroke="#94A3B8" strokeWidth="1" />
+            <line x1="196" y1="39" x2="196" y2="61" stroke="#0F172A" strokeWidth="1" />
+            <line x1="204" y1="39" x2="204" y2="61" stroke="#0F172A" strokeWidth="1" />
+            <line x1="188" y1="50" x2="212" y2="50" stroke="#0F172A" strokeWidth="1" />
+            {/* Bridge Superstructure & Radar Mast */}
+            <g transform="translate(96, 30)">
+              <rect x="0" y="3" width="76" height="34" rx="6" fill="#64748B" stroke="#0F172A" strokeWidth="1.5" />
+              <rect x="34" y="6" width="32" height="28" rx="4" fill="#CBD5E1" stroke="#1E293B" strokeWidth="1.2" />
+              <circle cx="50" cy="20" r="5" fill="#F8FAFC" stroke="#334155" strokeWidth="1" />
+              <rect x="10" y="12" width="16" height="16" rx="4" fill="#1E293B" stroke="#0F172A" strokeWidth="1" />
+            </g>
+            {/* Aft Helipad Deck ("H" Circle) */}
+            <g transform="translate(50, 50)">
+              <circle cx="0" cy="0" r="18" fill="#1E293B" stroke="#F8FAFC" strokeOpacity="0.65" strokeWidth="1.5" strokeDasharray="4 3" />
+              <path d="M -5 -7 V 7 M 5 -7 V 7 M -5 0 H 5" stroke="#FACC15" strokeWidth="2.2" strokeLinecap="round" strokeOpacity={sunk ? 0.3 : 0.85} />
+            </g>
+          </g>
+        )}
+
+        {/* ==================== 4. SOUS-MARIN (300 x 100) ==================== */}
+        {shipId === 'submarine' && (
+          <g>
+            {/* Subtle Submerged Water Halo */}
+            <ellipse cx="152" cy="50" rx="142" ry="30" fill="rgba(14, 165, 233, 0.16)" stroke="rgba(125, 211, 252, 0.28)" strokeWidth="1.2" />
+            {/* Stern Cruciform Stabilizer Fins */}
+            <path d="M 16 20 L 34 38 L 34 62 L 16 80 L 10 74 L 18 50 L 10 26 Z" fill="#334155" stroke="#020617" strokeWidth="1.6" />
+            {/* Bow Diving Hydroplanes */}
+            <polygon points="242,20 264,34 252,38 232,26" fill="#334155" stroke="#020617" strokeWidth="1.4" />
+            <polygon points="242,80 264,66 252,62 232,74" fill="#334155" stroke="#020617" strokeWidth="1.4" />
+            {/* Tear-Drop Cylindrical Stealth Hull */}
+            <path
+              d="M 18 46 C 32 32 105 24 215 24 C 266 24 290 37 292 50 C 290 63 266 76 215 76 C 105 76 32 68 18 54 Z"
+              fill={`url(#sub-${uid})`}
+              stroke="#64748B"
+              strokeWidth="1.6"
+            />
+            {/* Dorsal Spine Specular Sheen & Hatch Seam Lines */}
+            <line x1="48" y1="50" x2="274" y2="50" stroke="#94A3B8" strokeOpacity="0.28" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="215" y1="27" x2="215" y2="73" stroke="#020617" strokeWidth="1.2" strokeOpacity="0.7" />
+            <line x1="100" y1="28" x2="100" y2="72" stroke="#020617" strokeWidth="1.2" strokeOpacity="0.7" />
+            {/* Escape Hatches */}
+            <circle cx="80" cy="50" r="5" fill="#334155" stroke="#94A3B8" strokeWidth="1" />
+            <circle cx="242" cy="50" r="5.5" fill="#334155" stroke="#94A3B8" strokeWidth="1" />
+            {/* Conning Tower / Sail + Fairwater Planes */}
+            <g transform="translate(155, 50)">
+              <rect x="-10" y="-22" width="16" height="44" rx="3" fill="#475569" stroke="#020617" strokeWidth="1.4" />
+              <rect x="-24" y="-10" width="54" height="20" rx="10" fill="#1E293B" stroke="#94A3B8" strokeWidth="1.5" />
+              <circle cx="12" cy="0" r="4" fill="#64748B" stroke="#020617" strokeWidth="1" />
+              <circle cx="-4" cy="0" r="2.6" fill="#38BDF8" />
+            </g>
+          </g>
+        )}
+
+        {/* ==================== 5. TORPILLEUR (200 x 100) ==================== */}
+        {shipId === 'destroyer' && (
+          <g>
+            {/* Fast Corvette/Patrol Hull */}
+            <path
+              d="M 10 29 C 38 22 108 21 146 26 C 170 31 185 40 194 50 C 185 60 170 69 146 74 C 108 79 38 78 10 71 C 6 60 6 40 10 29 Z"
+              fill={`url(#hull-${uid})`}
+              stroke="#0F172A"
+              strokeWidth="2.2"
+            />
+            <path
+              d="M 18 34 C 46 28 106 27 140 31 C 160 35 173 43 181 50 C 173 57 160 65 140 69 C 106 73 46 72 18 66 Z"
+              fill={deckColor}
+            />
+            {/* Fore Rapid Gun Mount */}
+            <g transform="translate(144, 50)">
+              <circle cx="0" cy="0" r="9.5" fill="#475569" stroke="#0F172A" strokeWidth="1.2" />
+              <line x1="5" y1="0" x2="24" y2="0" stroke="#0F172A" strokeWidth="3" strokeLinecap="round" />
+              <rect x="-7" y="-6.5" width="13" height="13" rx="4" fill={turretFill} stroke={turretStroke} strokeWidth="1.4" />
+            </g>
+            {/* Compact Command Bridge */}
+            <rect x="80" y="33" width="42" height="34" rx="6" fill="#CBD5E1" stroke="#0F172A" strokeWidth="1.5" />
+            <rect x="92" y="39" width="22" height="22" rx="3" fill="#475569" />
+            <circle cx="103" cy="50" r="4" fill="#F8FAFC" stroke="#1E293B" strokeWidth="1" />
+            {/* Twin Torpedo Tubes Aft */}
+            <g transform="translate(36, 36)">
+              <rect x="0" y="0" width="32" height="9" rx="3" fill="#94A3B8" stroke="#0F172A" strokeWidth="1.2" />
+              <rect x="0" y="19" width="32" height="9" rx="3" fill="#94A3B8" stroke="#0F172A" strokeWidth="1.2" />
+            </g>
+          </g>
+        )}
+
+        {/* Sunk / Charred Battle-Damage Overlay */}
+        {sunk && (
+          <g opacity="0.72">
+            <circle cx={W * 0.34} cy="48" r="14" fill="#090D16" stroke="#EF4444" strokeWidth="1.5" strokeDasharray="4 3" />
+            <circle cx={W * 0.68} cy="52" r="12" fill="#090D16" stroke="#F97316" strokeWidth="1.5" strokeDasharray="3 3" />
+          </g>
+        )}
+      </g>
+    </svg>
+  );
+};
+
+/* =========================================================================
+   7. SCULPTED 3D LUDO BOARD PAWN
+   ========================================================================= */
+
+export type LudoPawnColor = 'red' | 'blue' | 'green' | 'yellow';
+
+const LUDO_PALETTE: Record<LudoPawnColor, { rim: string; mid: string; top: string; dark: string }> = {
+  red: { rim: '#FDA4AF', mid: '#E11D48', top: '#FB7185', dark: '#881337' },
+  blue: { rim: '#93C5FD', mid: '#2563EB', top: '#60A5FA', dark: '#1E3A8A' },
+  green: { rim: '#6EE7B7', mid: '#059669', top: '#34D399', dark: '#064E3B' },
+  yellow: { rim: '#FDE68A', mid: '#D97706', top: '#FBBF24', dark: '#78350F' },
+};
+
+export const LudoPawnSvg: React.FC<{
+  color: LudoPawnColor;
+  className?: string;
+}> = ({ color, className = 'w-full h-full' }) => {
+  const uid = useId().replace(/:/g, '');
+  const p = LUDO_PALETTE[color];
+  return (
+    <svg viewBox="0 0 48 48" className={`${className} select-none drop-shadow-[0_3px_3px_rgba(0,0,0,0.65)]`} aria-hidden="true">
+      <defs>
+        <radialGradient id={`ludo-base-${uid}`} cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor={p.rim} />
+          <stop offset="55%" stopColor={p.mid} />
+          <stop offset="100%" stopColor={p.dark} />
+        </radialGradient>
+        <radialGradient id={`ludo-head-${uid}`} cx="35%" cy="28%" r="65%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="28%" stopColor={p.rim} />
+          <stop offset="72%" stopColor={p.mid} />
+          <stop offset="100%" stopColor={p.dark} />
+        </radialGradient>
+      </defs>
+      {/* Ground Shadow */}
+      <ellipse cx="24" cy="30" rx="19" ry="15" fill="rgba(0,0,0,0.38)" />
+      {/* Wide Molded Circular Base */}
+      <circle cx="24" cy="24" r="19" fill={`url(#ludo-base-${uid})`} stroke="#FFFFFF" strokeWidth="2.2" />
+      <circle cx="24" cy="24" r="14.5" fill="none" stroke="rgba(0,0,0,0.28)" strokeWidth="1.5" />
+      {/* Raised Collar Ring */}
+      <circle cx="24" cy="22.5" r="11.5" fill={p.dark} />
+      <circle cx="24" cy="21" r="10.5" fill={`url(#ludo-head-${uid})`} stroke="rgba(255,255,255,0.65)" strokeWidth="1.2" />
+      {/* Specular Gloss Spot */}
+      <ellipse cx="20.5" cy="17.5" rx="3.8" ry="2.4" transform="rotate(-25 20.5 17.5)" fill="rgba(255,255,255,0.72)" />
+    </svg>
+  );
+};
+
+/* =========================================================================
+   8. CLAY-COMPOSITE CASINO CHIP (Blackjack & Poker)
+   ========================================================================= */
+
+const CHIP_COLORS: Record<number, { base: string; edge: string; dark: string; text: string }> = {
+  10: { base: '#2563EB', edge: '#F8FAFC', dark: '#1E3A8A', text: '#FFFFFF' },
+  25: { base: '#059669', edge: '#FDE68A', dark: '#064E3B', text: '#FFFFFF' },
+  50: { base: '#DC2626', edge: '#F8FAFC', dark: '#7F1D1D', text: '#FFFFFF' },
+  100: { base: '#1E293B', edge: '#FBBF24', dark: '#020617', text: '#FDE68A' },
+};
+
+export const CasinoChipSvg: React.FC<{
+  value: 10 | 25 | 50 | 100 | number;
+  label?: string;
+  className?: string;
+}> = ({ value, label, className = 'w-11 h-11' }) => {
+  const c = CHIP_COLORS[value] ?? CHIP_COLORS[100];
+  return (
+    <svg viewBox="0 0 64 64" className={`${className} select-none drop-shadow-[0_4px_5px_rgba(0,0,0,0.6)]`} aria-hidden="true">
+      {/* Bottom 3D Thickness Lip */}
+      <circle cx="32" cy="35" r="28" fill={c.dark} />
+      {/* Outer Clay Rim */}
+      <circle cx="32" cy="31" r="28" fill={c.base} stroke={c.dark} strokeWidth="1.5" />
+      {/* 6 Authentic Edge Stripes */}
+      {[0, 60, 120, 180, 240, 300].map((deg) => (
+        <rect
+          key={deg}
+          x="29"
+          y="3"
+          width="6"
+          height="7"
+          rx="1"
+          fill={c.edge}
+          transform={`rotate(${deg} 32 31)`}
+        />
+      ))}
+      {/* Dashed Inner Crown Ring */}
+      <circle cx="32" cy="31" r="20" fill="none" stroke={c.edge} strokeOpacity="0.85" strokeWidth="2.2" strokeDasharray="4 4" />
+      {/* Recessed Center Inlay */}
+      <circle cx="32" cy="31" r="15.5" fill={c.dark} stroke={c.edge} strokeOpacity="0.5" strokeWidth="1" />
+      <text
+        x="32"
+        y="35"
+        textAnchor="middle"
+        fill={c.text}
+        fontSize={String(label ?? value).length >= 3 ? '12.5' : '15'}
+        fontWeight="800"
+        fontFamily="monospace"
+      >
+        {label ?? value}
+      </text>
+    </svg>
   );
 };
 

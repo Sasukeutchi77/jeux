@@ -86,6 +86,77 @@ function countDiscs(board: Board) {
   return { p1, p2 };
 }
 
+function simulateOthelloMove(board: Board, r: number, c: number, flips: [number, number][], player: 1 | 2): Board {
+  const next = board.map((row) => [...row]);
+  next[r][c] = player;
+  for (const [fr, fc] of flips) next[fr][fc] = player;
+  return next;
+}
+
+function evaluateOthello(board: Board): number {
+  let score = 0;
+  let empty = 0;
+  let p1 = 0;
+  let p2 = 0;
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const d = board[r][c];
+      if (d === 0) empty++;
+      else if (d === 2) {
+        p2++;
+        score += WEIGHTS[r][c];
+      } else {
+        p1++;
+        score -= WEIGHTS[r][c];
+      }
+    }
+  }
+  if (empty <= 12) {
+    score += (p2 - p1) * 8;
+  }
+  return score;
+}
+
+function alphaBetaOthello(
+  board: Board,
+  depth: number,
+  alpha: number,
+  beta: number,
+  player: 1 | 2
+): number {
+  const moves = getValidMoves(board, player);
+  const opp: 1 | 2 = player === 1 ? 2 : 1;
+  if (moves.length === 0) {
+    const oppMoves = getValidMoves(board, opp);
+    if (oppMoves.length === 0) {
+      const { p1, p2 } = countDiscs(board);
+      return p2 > p1 ? 50000 + (p2 - p1) : p1 > p2 ? -50000 - (p1 - p2) : 0;
+    }
+    if (depth <= 0) return evaluateOthello(board);
+    return alphaBetaOthello(board, depth - 1, alpha, beta, opp);
+  }
+  if (depth <= 0) {
+    return evaluateOthello(board) + (player === 2 ? moves.length * 4 : -moves.length * 4);
+  }
+
+  const maximizing = player === 2;
+  let best = maximizing ? -Infinity : Infinity;
+  for (const m of moves) {
+    const next = simulateOthelloMove(board, m.r, m.c, m.flips, player);
+    const val = alphaBetaOthello(next, depth - 1, alpha, beta, opp);
+    if (maximizing) {
+      if (val > best) best = val;
+      alpha = Math.max(alpha, best);
+      if (alpha >= beta) break;
+    } else {
+      if (val < best) best = val;
+      beta = Math.min(beta, best);
+      if (alpha >= beta) break;
+    }
+  }
+  return best;
+}
+
 export const OthelloGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) => {
   const [phase, setPhase] = useState<ShellPhase>('TITLE_MENU');
   const [mode, setMode] = useState<GameMode>('ai');
@@ -228,12 +299,23 @@ export const OthelloGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub
       let chosen = moves[0];
       if (difficulty === 'easy') {
         chosen = moves[Math.floor(Math.random() * moves.length)];
-      } else {
+      } else if (difficulty === 'medium') {
         let bestScore = -Infinity;
         for (const m of moves) {
-          const score = WEIGHTS[m.r][m.c] + m.flips.length * 2;
+          const score = WEIGHTS[m.r][m.c] + m.flips.length * 2 + Math.random() * 6;
           if (score > bestScore) {
             bestScore = score;
+            chosen = m;
+          }
+        }
+      } else {
+        const depth = difficulty === 'extreme' ? 3 : 1;
+        let bestScore = -Infinity;
+        for (const m of moves) {
+          const sim = simulateOthelloMove(board, m.r, m.c, m.flips, 2);
+          const sc = alphaBetaOthello(sim, depth, -Infinity, Infinity, 1);
+          if (sc > bestScore) {
+            bestScore = sc;
             chosen = m;
           }
         }
@@ -289,12 +371,12 @@ export const OthelloGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub
       <div className="flex flex-col items-center gap-3 w-full max-w-[520px]">
         {/* Territory control bar */}
         <div className="w-full space-y-1">
-          <div className="flex justify-between text-[11px] font-mono-num text-slate-400">
-            <span>Noir {p1Pct}%</span>
-            <span className="text-amber-300 font-sans font-medium">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-mono-num text-slate-400">
+            <span className="whitespace-nowrap">Noir {p1Pct}%</span>
+            <span className="text-amber-300 font-sans font-medium text-center leading-tight">
               {notice ?? (canActNow ? `${validMoves.length} coup(s) valide(s)` : 'En attente...')}
             </span>
-            <span>Blanc {100 - p1Pct}%</span>
+            <span className="whitespace-nowrap">Blanc {100 - p1Pct}%</span>
           </div>
           <div className="h-2 w-full rounded-full bg-white/85 overflow-hidden">
             <div
@@ -335,13 +417,14 @@ export const OthelloGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub
 
                       {cell !== 0 && (
                         <div
-                          className={`w-[80%] h-[80%] rounded-full flex items-center justify-center transition-all duration-200 animate-pop-in ${
+                          className={`relative w-[82%] h-[82%] rounded-full flex items-center justify-center transition-all duration-200 animate-pop-in ${
                             cell === 1
-                              ? 'bg-gradient-to-b from-slate-700 via-slate-900 to-black border border-slate-500/50 shadow-[0_3px_0_#CBD5E1,0_6px_10px_rgba(0,0,0,0.65)]'
-                              : 'bg-gradient-to-b from-white via-[#F5F2EB] to-[#D6D0C4] border border-white shadow-[0_3px_0_#1E293B,0_6px_10px_rgba(0,0,0,0.6)]'
+                              ? 'bg-gradient-to-br from-slate-600 via-slate-900 to-black border border-slate-400/50 shadow-[0_3.5px_0_#CBD5E1,0_7px_11px_rgba(0,0,0,0.72)]'
+                              : 'bg-gradient-to-br from-white via-[#F6F1E7] to-[#CFC7B7] border border-white shadow-[0_3.5px_0_#0F172A,0_7px_11px_rgba(0,0,0,0.68)]'
                           } ${isLast ? 'ring-2 ring-amber-400' : ''}`}
                         >
-                          <div className="w-[70%] h-[70%] rounded-full border border-black/15" />
+                          <div className="w-[70%] h-[70%] rounded-full border border-black/15 shadow-inner bg-gradient-to-tl from-black/10 to-white/15" />
+                          <span className="pointer-events-none absolute top-[15%] left-[22%] w-[24%] h-[13%] rounded-full bg-white/30 -rotate-25" />
                         </div>
                       )}
                     </button>

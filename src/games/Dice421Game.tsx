@@ -125,17 +125,40 @@ export const Dice421Game: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub
     if (phase !== 'PLAYING' || mode !== 'ai' || turn !== 2 || !p1Hand) return;
     const timer = setTimeout(() => {
       let curDice = rollSet([1, 1, 1], [false, false, false]);
-      for (let attempt = 1; attempt < 3; attempt++) {
-        if (evaluate421(curDice).rank > p1Hand.rank) break;
-        const aiHeld = curDice.map((v) => v === 4 || v === 2 || v === 1);
+      const maxAttempts = difficulty === 'easy' ? 1 : difficulty === 'medium' ? 2 : 3;
+
+      for (let attempt = 1; attempt < maxAttempts; attempt++) {
+        const curEval = evaluate421(curDice);
+        if (curEval.rank > p1Hand.rank) break;
+
+        let aiHeld: boolean[];
+        if (difficulty === 'extreme') {
+          // Keep unique 4, 2, 1 toward 4-2-1, OR keep multiple 1s / high triples if chasing rank
+          const seen421 = new Set<number>();
+          const onesCount = curDice.filter((v) => v === 1).length;
+          if (onesCount >= 2) {
+            aiHeld = curDice.map((v) => v === 1);
+          } else {
+            aiHeld = curDice.map((v) => {
+              if ((v === 4 || v === 2 || v === 1) && !seen421.has(v)) {
+                seen421.add(v);
+                return true;
+              }
+              return false;
+            });
+          }
+        } else {
+          aiHeld = curDice.map((v) => v === 4 || v === 2 || v === 1);
+        }
         curDice = rollSet(curDice, aiHeld);
       }
+
       setDice(curDice);
       sound.playDice();
       lockScore(curDice);
     }, 650);
     return () => clearTimeout(timer);
-  }, [phase, mode, turn, p1Hand, lockScore]);
+  }, [phase, mode, turn, p1Hand, difficulty, lockScore]);
 
   const currentEval = rollsLeft < 3 ? evaluate421(dice) : null;
   const canInteract = phase === 'PLAYING' && !(mode === 'ai' && turn === 2);

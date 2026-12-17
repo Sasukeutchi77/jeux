@@ -43,6 +43,20 @@ import { PongGame } from './games/PongGame';
 import { FlappyGame } from './games/FlappyGame';
 import { WhackAMoleGame } from './games/WhackAMoleGame';
 import { SpaceShooterGame } from './games/SpaceShooterGame';
+import { QuoridorGame } from './games/QuoridorGame';
+import { BackgammonGame } from './games/BackgammonGame';
+import { HexGame } from './games/HexGame';
+import { PokerGame } from './games/PokerGame';
+import { HeartsGame } from './games/HeartsGame';
+import { BluffGame } from './games/BluffGame';
+import { PetitBacGame } from './games/PetitBacGame';
+import { QuizGame } from './games/QuizGame';
+import { BilliardsGame } from './games/BilliardsGame';
+import { AirHockeyGame } from './games/AirHockeyGame';
+import { CoupleTruthGame } from './games/CoupleTruthGame';
+import { CoupleSyncGame } from './games/CoupleSyncGame';
+import { CoupleWhoGame } from './games/CoupleWhoGame';
+import { LoveTrailGame } from './games/LoveTrailGame';
 
 export default function App() {
   const [activeGame, setActiveGame] = useState<GameId | null>(null);
@@ -127,6 +141,34 @@ export default function App() {
         return <WhackAMoleGame onBackToHub={backToHub} />;
       case 'spaceshooter':
         return <SpaceShooterGame onBackToHub={backToHub} />;
+      case 'quoridor':
+        return <QuoridorGame onBackToHub={backToHub} />;
+      case 'backgammon':
+        return <BackgammonGame onBackToHub={backToHub} />;
+      case 'hex':
+        return <HexGame onBackToHub={backToHub} />;
+      case 'poker':
+        return <PokerGame onBackToHub={backToHub} />;
+      case 'hearts':
+        return <HeartsGame onBackToHub={backToHub} />;
+      case 'bluff':
+        return <BluffGame onBackToHub={backToHub} />;
+      case 'petitbac':
+        return <PetitBacGame onBackToHub={backToHub} />;
+      case 'quiz':
+        return <QuizGame onBackToHub={backToHub} />;
+      case 'billiards':
+        return <BilliardsGame onBackToHub={backToHub} />;
+      case 'airhockey':
+        return <AirHockeyGame onBackToHub={backToHub} />;
+      case 'coupletruth':
+        return <CoupleTruthGame onBackToHub={backToHub} />;
+      case 'couplesync':
+        return <CoupleSyncGame onBackToHub={backToHub} />;
+      case 'couplewho':
+        return <CoupleWhoGame onBackToHub={backToHub} />;
+      case 'lovetrail':
+        return <LoveTrailGame onBackToHub={backToHub} />;
     }
   };
 

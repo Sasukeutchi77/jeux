@@ -305,8 +305,40 @@ export const DominoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub 
       }
 
       if (playable.length > 0) {
-        playable.sort((x, y) => y.tile.a + y.tile.b - (x.tile.a + x.tile.b));
-        const pick = playable[0];
+        let pick = playable[0];
+        if (difficulty === 'easy') {
+          pick = playable[Math.floor(Math.random() * playable.length)];
+        } else if (difficulty === 'medium') {
+          playable.sort((x, y) => y.tile.a + y.tile.b - (x.tile.a + x.tile.b));
+          pick = playable[0];
+        } else {
+          const pipFreq = Array(7).fill(0);
+          for (const t of aiHand) {
+            pipFreq[t.a]++;
+            if (t.b !== t.a) pipFreq[t.b]++;
+          }
+          const playedCounts = Array(7).fill(0);
+          for (const t of chain) {
+            playedCounts[t.a]++;
+            if (t.b !== t.a) playedCounts[t.b]++;
+          }
+          const scoreMove = (m: { tile: Tile; side: 'left' | 'right' }): number => {
+            const t = m.tile;
+            const isDouble = t.a === t.b;
+            const pips = t.a + t.b;
+            const l = chain.length === 0 ? t.a : m.side === 'left' ? (t.a === leftEnd ? t.b : t.a) : leftEnd!;
+            const r = chain.length === 0 ? t.b : m.side === 'right' ? (t.a === rightEnd ? t.b : t.a) : rightEnd!;
+            let sc = pips + (isDouble ? 8 : 0);
+            sc += (pipFreq[l] + pipFreq[r]) * 4;
+            if (difficulty === 'extreme') {
+              // Favor open ends scarce outside our hand so opponent draws
+              sc += (playedCounts[l] + playedCounts[r]) * 3;
+            }
+            return sc;
+          };
+          playable.sort((x, y) => scoreMove(y) - scoreMove(x));
+          pick = playable[0];
+        }
         placeTile(pick.tile, pick.side, 2);
       } else if (boneyard.length > 0) {
         sound.playCard();
@@ -331,7 +363,7 @@ export const DominoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub 
     }, 580);
 
     return () => clearTimeout(timer);
-  }, [phase, mode, turn, hands, boneyard, consecutivePasses, placeTile, finishGame]);
+  }, [phase, mode, turn, hands, boneyard, consecutivePasses, chain, leftEnd, rightEnd, difficulty, placeTile, finishGame]);
 
   const myHand = hands[mySlot - 1] ?? [];
   const oppHand = hands[oppSlot - 1] ?? [];
@@ -378,20 +410,20 @@ export const DominoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub 
         </div>
       }
     >
-      <div className="frame-mahogany w-full max-w-4xl h-full max-h-[640px] rounded-[28px] p-2 sm:p-3 border border-amber-200/15">
-        <div className="table-felt-green w-full h-full rounded-[22px] border border-black/45 shadow-[inset_0_4px_16px_rgba(0,0,0,0.65)] p-4 md:p-6 flex flex-col justify-between">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs md:text-sm font-medium text-emerald-100">{statusMsg}</span>
+      <div className="frame-mahogany w-full max-w-4xl sm:h-full sm:max-h-[640px] rounded-[24px] sm:rounded-[28px] p-2 sm:p-3 border border-amber-200/15">
+        <div className="table-felt-green w-full h-full rounded-[18px] sm:rounded-[22px] border border-black/45 shadow-[inset_0_4px_16px_rgba(0,0,0,0.65)] p-3 sm:p-4 md:p-6 flex flex-col justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span className="text-xs md:text-sm font-medium text-emerald-100 leading-snug">{statusMsg}</span>
             {chain.length > 0 && (
-              <span className="text-xs font-mono-num text-amber-300 bg-black/35 border border-white/10 px-3 py-1 rounded-lg">
+              <span className="self-start sm:self-auto text-[11px] sm:text-xs font-mono-num text-amber-300 bg-black/35 border border-white/10 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0">
                 Extrémités : {leftEnd} · {rightEnd}
               </span>
             )}
           </div>
 
-          <div className="flex-1 my-3 rounded-2xl bg-black/25 border border-white/10 shadow-inner p-4 flex items-center overflow-x-auto">
+          <div className="min-h-[120px] sm:flex-1 sm:my-2 rounded-2xl bg-black/25 border border-white/10 shadow-inner p-3 sm:p-4 flex items-center overflow-x-auto">
             {chain.length === 0 ? (
-              <div className="w-full text-center text-sm text-emerald-200/75">
+              <div className="w-full text-center text-xs sm:text-sm text-emerald-200/75 leading-relaxed px-2">
                 Le tapis est vide — choisissez une tuile ci-dessous pour démarrer la chaîne.
               </div>
             ) : (
@@ -399,7 +431,7 @@ export const DominoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub 
                 {chain.map((t, i) => (
                   <div
                     key={`${t.id}-${i}`}
-                    className="shrink-0 w-22 h-11 animate-pop-in"
+                    className="shrink-0 w-20 h-10 sm:w-22 sm:h-11 animate-pop-in"
                   >
                     <DominoTileVisual a={t.a} b={t.b} orientation="horizontal" />
                   </div>
@@ -409,21 +441,21 @@ export const DominoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub 
           </div>
 
           {choiceTile && (
-            <div className="mb-3 flex items-center justify-center gap-3 bg-[#161F33] border border-amber-400/50 rounded-xl p-2.5 animate-pop-in shadow-lg">
+            <div className="flex flex-wrap items-center justify-center gap-2 bg-[#161F33] border border-amber-400/50 rounded-xl p-2.5 animate-pop-in shadow-lg">
               <span className="text-xs text-slate-200">
                 Poser [{choiceTile.a} | {choiceTile.b}] à :
               </span>
               <button
                 type="button"
                 onClick={() => placeTile(choiceTile, 'left', mySlot)}
-                className="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold cursor-pointer"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold cursor-pointer whitespace-nowrap"
               >
                 Gauche ({leftEnd})
               </button>
               <button
                 type="button"
                 onClick={() => placeTile(choiceTile, 'right', mySlot)}
-                className="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold cursor-pointer"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold cursor-pointer whitespace-nowrap"
               >
                 Droite ({rightEnd})
               </button>
@@ -431,7 +463,7 @@ export const DominoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub 
           )}
 
           <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-emerald-100">
                 Votre main ({sumPips(myHand)} pts)
               </span>
@@ -439,13 +471,13 @@ export const DominoGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub 
                 <button
                   type="button"
                   onClick={handleDrawOrPass}
-                  className="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer shadow"
+                  className="min-h-[40px] px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer shadow whitespace-nowrap"
                 >
                   {boneyard.length > 0 ? 'Piocher une tuile' : 'Passer le tour'}
                 </button>
               )}
             </div>
-            <div className="flex items-center gap-2.5 overflow-x-auto pb-2 pt-2 px-1">
+            <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto pb-2 pt-2 px-1">
               {myHand.map((t) => {
                 const { left, right } = canPlayOn(t);
                 const playable = turn === mySlot && (left || right);

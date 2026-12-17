@@ -202,7 +202,16 @@ export const SnakeGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }
         if (st.bonusFood.ttl <= 0) st.bonusFood = null;
       }
 
-      const stepInterval = Math.max(0.068, 0.135 - (st.score / 10) * 0.002);
+      const baseInterval =
+        difficulty === 'easy'
+          ? 0.16
+          : difficulty === 'medium'
+          ? 0.135
+          : difficulty === 'hard'
+          ? 0.098
+          : 0.074;
+      const minInterval = difficulty === 'extreme' ? 0.05 : 0.064;
+      const stepInterval = Math.max(minInterval, baseInterval - (st.score / 10) * 0.002);
       st.acc += dt;
 
       let alive = true;

@@ -92,10 +92,18 @@ export const PongGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub })
         if (keysRef.current['i'] || keysRef.current['I']) s.p2Y -= paddleSpd * dt;
         if (keysRef.current['k'] || keysRef.current['K']) s.p2Y += paddleSpd * dt;
       } else {
-        const aiSpeed = difficulty === 'easy' ? 195 : 290;
+        const aiSpeed =
+          difficulty === 'easy'
+            ? 165
+            : difficulty === 'medium'
+            ? 255
+            : difficulty === 'hard'
+            ? 350
+            : 470;
         const target = s.by - PADDLE_H / 2;
-        if (s.p2Y < target - 6) s.p2Y += aiSpeed * dt;
-        else if (s.p2Y > target + 6) s.p2Y -= aiSpeed * dt;
+        const deadband = difficulty === 'hard' || difficulty === 'extreme' ? 3 : 6;
+        if (s.p2Y < target - deadband) s.p2Y += aiSpeed * dt;
+        else if (s.p2Y > target + deadband) s.p2Y -= aiSpeed * dt;
       }
       s.p2Y = Math.max(8, Math.min(H - PADDLE_H - 8, s.p2Y));
 

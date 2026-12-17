@@ -473,11 +473,11 @@ export const BreakoutGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHu
         </div>
       }
     >
-      <div className="flex flex-col items-center gap-3 w-full max-w-[460px]">
-        <div className="text-xs text-slate-400 font-mono-num">
-          Record : {Math.max(bestScore, score)} pts · Glissez le doigt ou la souris pour diriger la raquette
+      <div className="flex flex-col items-center gap-2.5 sm:gap-3 w-full max-w-[460px]">
+        <div className="text-[11px] sm:text-xs text-slate-400 font-mono-num text-center leading-snug px-1">
+          Record : {Math.max(bestScore, score)} pts · Glissez le doigt pour diriger
         </div>
-        <div className="w-full aspect-[46/50] rounded-2xl p-2 bg-gradient-to-b from-slate-700 via-slate-800 to-slate-950 border border-white/15 shadow-[0_22px_50px_rgba(0,0,0,0.65)] touch-none">
+        <div className="w-full max-w-[min(460px,60dvh)] aspect-[46/50] rounded-2xl p-2 bg-gradient-to-b from-slate-700 via-slate-800 to-slate-950 border border-white/15 shadow-[0_22px_50px_rgba(0,0,0,0.65)] touch-none">
           <div className="w-full h-full rounded-xl overflow-hidden border border-sky-400/20 bg-[#050A14]">
             <canvas
               ref={canvasRef}

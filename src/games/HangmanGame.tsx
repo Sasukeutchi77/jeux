@@ -182,7 +182,7 @@ export const HangmanGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub
                     type="button"
                     disabled={used}
                     onClick={() => tryLetter(letter)}
-                    className={`h-10 min-w-[30px] flex-1 max-w-[38px] rounded-lg font-display font-bold text-xs sm:text-sm border-b-2 transition-colors ${
+                    className={`h-11 min-w-[26px] sm:min-w-[30px] flex-1 max-w-[38px] rounded-lg font-display font-bold text-xs sm:text-sm border-b-2 transition-colors ${
                       used
                         ? good
                           ? 'bg-emerald-600 border-emerald-800 text-white opacity-80'

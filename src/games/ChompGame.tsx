@@ -22,6 +22,48 @@ function biteTablet(grid: boolean[][], r: number, c: number): boolean[][] {
   return grid.map((row, ri) => row.map((alive, ci) => (ri >= r && ci >= c ? false : alive)));
 }
 
+const chompMemo = new Map<string, [number, number] | null>();
+
+function getColHeightsKey(grid: boolean[][]): string {
+  const heights: number[] = [];
+  for (let c = 0; c < COLS; c++) {
+    let h = 0;
+    for (let r = 0; r < ROWS; r++) {
+      if (grid[r][c]) h++;
+    }
+    heights.push(h);
+  }
+  return heights.join(',');
+}
+
+function solveChompWinningMove(grid: boolean[][]): [number, number] | null {
+  const key = getColHeightsKey(grid);
+  if (chompMemo.has(key)) return chompMemo.get(key) ?? null;
+
+  const safeMoves: [number, number][] = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (grid[r][c] && !(r === 0 && c === 0)) safeMoves.push([r, c]);
+    }
+  }
+  if (safeMoves.length === 0) {
+    chompMemo.set(key, null);
+    return null;
+  }
+
+  for (let i = safeMoves.length - 1; i >= 0; i--) {
+    const [r, c] = safeMoves[i];
+    const next = biteTablet(grid, r, c);
+    if (solveChompWinningMove(next) === null) {
+      chompMemo.set(key, [r, c]);
+      return [r, c];
+    }
+  }
+
+  chompMemo.set(key, null);
+  return null;
+}
+
 function pickAiChomp(grid: boolean[][], difficulty: Difficulty): [number, number] {
   const safeMoves: [number, number][] = [];
   for (let r = 0; r < ROWS; r++) {
@@ -30,29 +72,34 @@ function pickAiChomp(grid: boolean[][], difficulty: Difficulty): [number, number
     }
   }
   if (safeMoves.length === 0) return [0, 0];
-  if (difficulty === 'easy' && Math.random() < 0.65) {
+
+  if (difficulty === 'easy') {
+    if (Math.random() < 0.75) return safeMoves[Math.floor(Math.random() * safeMoves.length)];
+  } else if (difficulty === 'hard' || difficulty === 'extreme') {
+    const useExact = difficulty === 'extreme' || Math.random() < 0.75;
+    if (useExact) {
+      const winMove = solveChompWinningMove(grid);
+      if (winMove) return winMove;
+      // Losing position: pick a move leaving the most squares to complicate
+      return safeMoves[safeMoves.length - 1];
+    }
+  } else if (Math.random() < 0.4) {
     return safeMoves[Math.floor(Math.random() * safeMoves.length)];
   }
-  // If symmetrical top edge & left edge remain with only (0,0) corner, mirror it
+
   const row0Count = grid[0].filter(Boolean).length;
   const col0Count = grid.map((r) => r[0]).filter(Boolean).length;
   if (row0Count === 1 && col0Count > 1) return [1, 0];
   if (col0Count === 1 && row0Count > 1) return [0, 1];
-  // Check if leaving just the (0,0) chili square is possible (by biting [0,1] or [1,0] when safe)
   for (const [r, c] of safeMoves) {
     const next = biteTablet(grid, r, c);
     const remaining = next.flat().filter(Boolean).length;
     if (remaining === 1) return [r, c];
-    // Balance L-shape if [1,1] is already eaten
     if (!next[1]?.[1]) {
       const r0 = next[0].filter(Boolean).length;
       const c0 = next.map((row) => row[0]).filter(Boolean).length;
       if (r0 === c0) return [r, c];
     }
-  }
-  // Otherwise prefer biting near bottom-right or [1,1] early
-  if (grid[1][1] && safeMoves.some(([r, c]) => r === 1 && c === 1) && Math.random() < 0.4) {
-    return [1, 1];
   }
   return safeMoves[Math.floor(Math.random() * safeMoves.length)];
 }

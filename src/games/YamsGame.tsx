@@ -213,26 +213,91 @@ export const YamsGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub })
     const timer = setTimeout(() => {
       sound.playDice();
       let d = rollRandomDice([1, 1, 1, 1, 1], [false, false, false, false, false]);
-      const counts = [0, 0, 0, 0, 0, 0, 0];
-      d.forEach((v) => counts[v]++);
-      let bestFace = 1;
-      for (let f = 2; f <= 6; f++) {
-        if (counts[f] >= counts[bestFace]) bestFace = f;
-      }
-      d = d.map((v) => (v === bestFace ? v : Math.floor(Math.random() * 6) + 1));
-
+      const rerolls = difficulty === 'easy' ? 0 : difficulty === 'medium' ? 1 : 2;
       const available = CATEGORIES.filter((c) => p2Sheet[c.key] === undefined);
+
+      for (let r = 0; r < rerolls; r++) {
+        if (difficulty === 'extreme') {
+          // Stop early if already holding Yams or Large Straight
+          if ((p2Sheet.yams === undefined && calcScore('yams', d) === 50) || (p2Sheet.largeStraight === undefined && calcScore('largeStraight', d) === 40)) {
+            break;
+          }
+          // Check 4-in-a-row straight draw if straight is still open
+          const unique = Array.from(new Set(d)).sort((a, b) => a - b);
+          const needStraight =
+            (p2Sheet.largeStraight === undefined || p2Sheet.smallStraight === undefined) &&
+            unique.length >= 4 &&
+            unique[unique.length - 1] - unique[0] <= 4;
+
+          if (needStraight && Math.max(...[1, 2, 3, 4, 5, 6].map((f) => d.filter((v) => v === f).length)) < 3) {
+            const seen = new Set<number>();
+            d = d.map((v) => {
+              if (!seen.has(v)) {
+                seen.add(v);
+                return v;
+              }
+              return Math.floor(Math.random() * 6) + 1;
+            });
+            continue;
+          }
+        }
+
+        const counts = [0, 0, 0, 0, 0, 0, 0];
+        d.forEach((v) => counts[v]++);
+        let bestFace = 1;
+        for (let f = 2; f <= 6; f++) {
+          if (counts[f] >= counts[bestFace]) bestFace = f;
+        }
+        d = d.map((v) => (v === bestFace ? v : Math.floor(Math.random() * 6) + 1));
+      }
+
       let bestCat = available[0].key;
-      let bestPts = -1;
-      for (const c of available) {
-        const s = calcScore(c.key, d);
-        if (s > bestPts) {
-          bestPts = s;
-          bestCat = c.key;
+      if (difficulty === 'easy') {
+        const pick = Math.random() < 0.45
+          ? available[Math.floor(Math.random() * available.length)]
+          : [...available].sort((a, b) => calcScore(b.key, d) - calcScore(a.key, d))[0];
+        bestCat = pick.key;
+      } else if (difficulty === 'extreme') {
+        let bestVal = -Infinity;
+        for (const c of available) {
+          const pts = calcScore(c.key, d);
+          let val = pts;
+          if (pts === 0) {
+            // Sacrifice low-priority categories (ones/twos/yams last) instead of high ones
+            if (c.key === 'ones') val = -2;
+            else if (c.key === 'twos') val = -4;
+            else if (c.key === 'yams') val = -12;
+            else val = -8;
+          } else if (c.section === 'upper') {
+            const faceVal: Partial<Record<CategoryKey, number>> = {
+              ones: 1,
+              twos: 2,
+              threes: 3,
+              fours: 4,
+              fives: 5,
+              sixes: 6,
+            };
+            val += pts >= 3 * (faceVal[c.key] ?? 1) ? 10 : 0;
+          } else if (c.key === 'chance' && pts < 20) {
+            val -= 6;
+          }
+          if (val > bestVal) {
+            bestVal = val;
+            bestCat = c.key;
+          }
+        }
+      } else {
+        let bestPts = -1;
+        for (const c of available) {
+          const s = calcScore(c.key, d);
+          if (s > bestPts) {
+            bestPts = s;
+            bestCat = c.key;
+          }
         }
       }
 
-      const nextS2 = { ...p2Sheet, [bestCat]: bestPts };
+      const nextS2 = { ...p2Sheet, [bestCat]: calcScore(bestCat, d) };
       setP2Sheet(nextS2);
 
       if (!checkFinished(p1Sheet, nextS2)) {
@@ -244,7 +309,7 @@ export const YamsGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub })
     }, 650);
 
     return () => clearTimeout(timer);
-  }, [phase, mode, turn, p2Sheet, p1Sheet, checkFinished]);
+  }, [phase, mode, turn, p2Sheet, p1Sheet, difficulty, checkFinished]);
 
   const t1 = getTotals(p1Sheet);
   const t2 = getTotals(p2Sheet);
@@ -280,14 +345,14 @@ export const YamsGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub })
     >
       <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
         <div className="md:col-span-5 frame-mahogany rounded-2xl p-2 border border-amber-200/15">
-          <div className="table-felt-green rounded-xl border border-black/45 p-5 flex flex-col items-center gap-5 shadow-[inset_0_3px_12px_rgba(0,0,0,0.65)]">
-            <div className="text-xs font-semibold text-emerald-100 bg-black/35 border border-white/10 px-3 py-1 rounded-lg">
+          <div className="table-felt-green rounded-xl border border-black/45 p-3.5 sm:p-5 flex flex-col items-center gap-4 sm:gap-5 shadow-[inset_0_3px_12px_rgba(0,0,0,0.65)]">
+            <div className="text-xs font-semibold text-emerald-100 bg-black/35 border border-white/10 px-3 py-1.5 rounded-lg text-center">
               {mode === 'ai' && turn === 'p2'
                 ? "L'IA lance les dés..."
                 : `${mode === 'local' ? (turn === 'p1' ? 'Joueur 1' : 'Joueur 2') + ' · ' : ''}Lancers restants : ${rollsLeft}`}
             </div>
 
-            <div className="grid grid-cols-5 gap-2.5 w-full py-2">
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5 w-full py-1 sm:py-2">
               {dice.map((val, idx) => (
                 <RealisticDie
                   key={idx}
@@ -303,17 +368,17 @@ export const YamsGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub })
               type="button"
               onClick={handleRoll}
               disabled={!isHumanTurn || rollsLeft <= 0}
-              className={`w-full py-3 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2 transition shadow-md ${
+              className={`w-full min-h-[44px] py-3 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2 transition shadow-md ${
                 isHumanTurn && rollsLeft > 0
                   ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
                   : 'bg-black/35 text-slate-400 border border-white/10 cursor-not-allowed'
               }`}
             >
-              <Dices className="w-4 h-4" />
+              <Dices className="w-4 h-4 shrink-0" />
               <span>Relancer les dés ({rollsLeft})</span>
             </button>
 
-            <div className="w-full text-xs text-emerald-100/80 border-t border-white/15 pt-3 flex justify-between font-mono-num">
+            <div className="w-full text-xs text-emerald-100/80 border-t border-white/15 pt-3 flex justify-between gap-2 font-mono-num">
               <span>Bonus Supérieur (≥63)</span>
               <span className={activeTotals.bonus > 0 ? 'text-amber-300 font-bold' : 'text-emerald-50'}>
                 {activeTotals.upper}/63 ({activeTotals.bonus > 0 ? '+35' : '0'})
@@ -323,12 +388,12 @@ export const YamsGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub })
         </div>
 
         <div className="md:col-span-7 rounded-2xl bg-gradient-to-b from-[#172136] to-[#11192A] border border-white/12 overflow-hidden shadow-xl">
-          <div className="grid grid-cols-12 px-4 py-2.5 bg-[#0F172A] text-xs font-semibold text-slate-400 border-b border-white/10">
+          <div className="grid grid-cols-12 px-3 sm:px-4 py-2.5 bg-[#0F172A] text-xs font-semibold text-slate-400 border-b border-white/10">
             <span className="col-span-6">Combinaison</span>
             <span className="col-span-3 text-right">{mode === 'local' ? 'J1' : 'Vous'}</span>
             {mode !== 'solo' && <span className="col-span-3 text-right">{mode === 'local' ? 'J2' : 'IA'}</span>}
           </div>
-          <div className="divide-y divide-white/5 max-h-[420px] overflow-y-auto">
+          <div className="divide-y divide-white/5 md:max-h-[420px] md:overflow-y-auto">
             {CATEGORIES.map((cat) => {
               const v1 = p1Sheet[cat.key];
               const v2 = p2Sheet[cat.key];
@@ -342,11 +407,11 @@ export const YamsGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub })
                   type="button"
                   disabled={!canClick}
                   onClick={() => selectCategory(cat.key)}
-                  className={`w-full grid grid-cols-12 items-center px-4 py-2 text-left text-xs md:text-sm transition-colors ${
+                  className={`w-full min-h-[42px] grid grid-cols-12 items-center px-3 sm:px-4 py-2.5 md:py-2 text-left text-xs md:text-sm transition-colors ${
                     canClick ? 'hover:bg-amber-500/10 cursor-pointer' : 'cursor-default'
                   }`}
                 >
-                  <span className="col-span-6 font-medium text-slate-200">{cat.label}</span>
+                  <span className="col-span-6 font-medium text-slate-200 pr-2">{cat.label}</span>
                   <span className="col-span-3 text-right font-mono-num">
                     {v1 !== undefined ? (
                       <strong className="text-white">{v1}</strong>

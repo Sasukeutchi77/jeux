@@ -59,8 +59,42 @@ function applyEdge(
   return { next, claimed };
 }
 
+function simulateChainCount(st: DotsState): number {
+  const cur: DotsState = {
+    hLines: st.hLines.map((row) => [...row]),
+    vLines: st.vLines.map((row) => [...row]),
+    boxes: st.boxes.map((row) => [...row]),
+  };
+  let count = 0;
+  let progress = true;
+  while (progress) {
+    progress = false;
+    for (let br = 0; br < N; br++) {
+      for (let bc = 0; bc < N; bc++) {
+        if (cur.boxes[br][bc] === 0 && countBoxSides(cur, br, bc) === 3) {
+          if (cur.hLines[br][bc] === 0) cur.hLines[br][bc] = 1;
+          else if (cur.hLines[br + 1][bc] === 0) cur.hLines[br + 1][bc] = 1;
+          else if (cur.vLines[br][bc] === 0) cur.vLines[br][bc] = 1;
+          else if (cur.vLines[br][bc + 1] === 0) cur.vLines[br][bc + 1] = 1;
+          cur.boxes[br][bc] = 1;
+          count++;
+          progress = true;
+        }
+      }
+    }
+  }
+  return count;
+}
+
 function pickAiEdge(st: DotsState, difficulty: Difficulty): { type: 'h' | 'v'; r: number; c: number } | null {
-  const moves: { type: 'h' | 'v'; r: number; c: number; claimed: number; createsThird: boolean }[] = [];
+  const moves: {
+    type: 'h' | 'v';
+    r: number;
+    c: number;
+    claimed: number;
+    createsThird: boolean;
+    nextState: DotsState;
+  }[] = [];
   for (let r = 0; r <= N; r++) {
     for (let c = 0; c < N; c++) {
       if (st.hLines[r][c] === 0) {
@@ -71,7 +105,7 @@ function pickAiEdge(st: DotsState, difficulty: Difficulty): { type: 'h' | 'v'; r
             if (next.boxes[br][bc] === 0 && countBoxSides(next, br, bc) === 3) createsThird = true;
           }
         }
-        moves.push({ type: 'h', r, c, claimed, createsThird });
+        moves.push({ type: 'h', r, c, claimed, createsThird, nextState: next });
       }
     }
   }
@@ -85,21 +119,50 @@ function pickAiEdge(st: DotsState, difficulty: Difficulty): { type: 'h' | 'v'; r
             if (next.boxes[br][bc] === 0 && countBoxSides(next, br, bc) === 3) createsThird = true;
           }
         }
-        moves.push({ type: 'v', r, c, claimed, createsThird });
+        moves.push({ type: 'v', r, c, claimed, createsThird, nextState: next });
       }
     }
   }
   if (moves.length === 0) return null;
+  const scoring = moves.filter((m) => m.claimed > 0);
+
   if (difficulty === 'easy') {
-    const scoring = moves.filter((m) => m.claimed > 0);
-    if (scoring.length > 0 && Math.random() < 0.7) return scoring[0];
+    if (scoring.length > 0 && Math.random() < 0.45) return scoring[0];
     return moves[Math.floor(Math.random() * moves.length)];
   }
-  const scoring = moves.filter((m) => m.claimed > 0);
-  if (scoring.length > 0) return scoring[0];
+  if (scoring.length > 0) {
+    scoring.sort((a, b) => b.claimed - a.claimed);
+    return scoring[0];
+  }
+
   const safe = moves.filter((m) => !m.createsThird);
-  if (safe.length > 0) return safe[Math.floor(Math.random() * safe.length)];
-  return moves[Math.floor(Math.random() * moves.length)];
+  if (safe.length > 0) {
+    if (difficulty === 'extreme') {
+      safe.sort((a, b) => {
+        const da = Math.abs(a.r - N / 2) + Math.abs(a.c - N / 2);
+        const db = Math.abs(b.r - N / 2) + Math.abs(b.c - N / 2);
+        return da - db;
+      });
+      return safe[0];
+    }
+    return safe[Math.floor(Math.random() * safe.length)];
+  }
+
+  if (difficulty === 'medium') {
+    return moves[Math.floor(Math.random() * moves.length)];
+  }
+
+  // Hard & Extreme: minimize chain length handed to opponent
+  let best = moves[0];
+  let minGive = Infinity;
+  for (const m of moves) {
+    const oppChain = simulateChainCount(m.nextState);
+    if (oppChain < minGive) {
+      minGive = oppChain;
+      best = m;
+    }
+  }
+  return best;
 }
 
 export const DotsBoxesGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) => {

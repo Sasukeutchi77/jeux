@@ -347,6 +347,55 @@ function evaluateBoard(board: Board): number {
   return score;
 }
 
+function orderChessMoves(board: Board, moves: ChessMove[]): ChessMove[] {
+  return [...moves].sort((a, b) => {
+    const capA = board[a.toR][a.toC] ? PIECE_VALUES[board[a.toR][a.toC]!.type] : 0;
+    const capB = board[b.toR][b.toC] ? PIECE_VALUES[board[b.toR][b.toC]!.type] : 0;
+    const promoA = a.promote ? 800 : 0;
+    const promoB = b.promote ? 800 : 0;
+    return capB + promoB - (capA + promoA);
+  });
+}
+
+function alphaBetaChess(
+  board: Board,
+  castling: CastlingRights,
+  depth: number,
+  alpha: number,
+  beta: number,
+  turnColor: Color,
+  branchCap: number
+): number {
+  const moves = getLegalMoves(board, turnColor, castling, null);
+  if (moves.length === 0) {
+    if (!isInCheck(board, turnColor)) return 0;
+    return turnColor === 'b' ? -100000 - depth : 100000 + depth;
+  }
+  if (depth <= 0) {
+    return evaluateBoard(board);
+  }
+
+  const ordered = orderChessMoves(board, moves).slice(0, branchCap);
+  const maximizing = turnColor === 'b';
+  let best = maximizing ? -Infinity : Infinity;
+  const nextTurn: Color = turnColor === 'w' ? 'b' : 'w';
+
+  for (const m of ordered) {
+    const sim = applyMoveToBoard(board, m);
+    const val = alphaBetaChess(sim, castling, depth - 1, alpha, beta, nextTurn, branchCap);
+    if (maximizing) {
+      if (val > best) best = val;
+      alpha = Math.max(alpha, best);
+      if (alpha >= beta) break;
+    } else {
+      if (val < best) best = val;
+      beta = Math.min(beta, best);
+      if (alpha >= beta) break;
+    }
+  }
+  return best;
+}
+
 function formatAlgebraic(piece: ChessPiece, move: ChessMove, captured: boolean): string {
   if (move.castle === 'K') return 'O-O';
   if (move.castle === 'Q') return 'O-O-O';
@@ -558,27 +607,35 @@ export const ChessGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }
           captures.length > 0 && Math.random() < 0.7
             ? captures[Math.floor(Math.random() * captures.length)]
             : moves[Math.floor(Math.random() * moves.length)];
-      } else {
+      } else if (difficulty === 'medium') {
+        const ordered = orderChessMoves(board, moves);
         let bestScore = -Infinity;
         let bestMoves: ChessMove[] = [];
-        for (const m of moves) {
+        for (const m of ordered) {
           const sim1 = applyMoveToBoard(board, m);
           const oppMoves = getLegalMoves(sim1, 'w', castling, null);
-          let score: number;
-          if (oppMoves.length === 0) {
-            score = isInCheck(sim1, 'w') ? 100000 : 0;
-          } else {
-            let minOpp = Infinity;
-            const sortedOpp = [...oppMoves].sort(
-              (a, b) => (sim1[b.toR][b.toC] ? 1 : 0) - (sim1[a.toR][a.toC] ? 1 : 0)
-            );
-            for (const om of sortedOpp.slice(0, 22)) {
-              const sim2 = applyMoveToBoard(sim1, om);
-              const eval2 = evaluateBoard(sim2);
-              if (eval2 < minOpp) minOpp = eval2;
-            }
-            score = minOpp;
+          const sc =
+            oppMoves.length === 0
+              ? isInCheck(sim1, 'w')
+                ? 100000
+                : 0
+              : evaluateBoard(sim1) + (Math.random() * 14 - 7);
+          if (sc > bestScore) {
+            bestScore = sc;
+            bestMoves = [m];
           }
+        }
+        chosen = bestMoves[0] ?? moves[0];
+      } else {
+        const depth = difficulty === 'extreme' ? 2 : 1;
+        const rootLimit = difficulty === 'extreme' ? 20 : 28;
+        const childCap = difficulty === 'extreme' ? 14 : 22;
+        const ordered = orderChessMoves(board, moves).slice(0, rootLimit);
+        let bestScore = -Infinity;
+        let bestMoves: ChessMove[] = [];
+        for (const m of ordered) {
+          const sim1 = applyMoveToBoard(board, m);
+          const score = alphaBetaChess(sim1, castling, depth, -Infinity, Infinity, 'w', childCap);
           if (score > bestScore) {
             bestScore = score;
             bestMoves = [m];
@@ -586,7 +643,7 @@ export const ChessGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }
             bestMoves.push(m);
           }
         }
-        chosen = bestMoves[Math.floor(Math.random() * bestMoves.length)];
+        chosen = bestMoves[Math.floor(Math.random() * bestMoves.length)] ?? moves[0];
       }
       executeMove(chosen);
     }, 550);
@@ -669,17 +726,17 @@ export const ChessGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }
       }
     >
       <div className="flex flex-col items-center gap-2.5 w-full max-w-[520px] relative">
-        <div className="w-full flex items-center justify-between text-xs text-slate-400 px-1 min-h-6">
-          <div className="flex items-center gap-1">
+        <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1 min-h-6">
+          <div className="flex items-center gap-0.5 sm:gap-1">
             {capturedB.map((t, i) => (
               <ChessPieceSvg key={i} color="b" type={t} className="w-4 h-4" />
             ))}
             {diff > 0 && <span className="font-mono-num text-emerald-400 font-bold ml-1">+{diff}</span>}
           </div>
-          <div className="font-mono-num text-[11px] text-slate-300 truncate max-w-[180px]">
-            {moveHistory.slice(-4).join(' · ')}
+          <div className="font-mono-num text-[11px] text-slate-300 truncate max-w-[140px] sm:max-w-[200px]">
+            {moveHistory.slice(-3).join(' · ')}
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5 sm:gap-1">
             {diff < 0 && <span className="font-mono-num text-rose-400 font-bold mr-1">+{Math.abs(diff)}</span>}
             {capturedW.map((t, i) => (
               <ChessPieceSvg key={i} color="w" type={t} className="w-4 h-4" />

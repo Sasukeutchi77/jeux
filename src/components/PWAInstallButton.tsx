@@ -26,24 +26,25 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={handleClick}
-        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#161F33] hover:bg-slate-800 border border-white/15 text-slate-100 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#161F33] hover:bg-slate-800 border border-white/15 text-slate-100 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
       >
-        {isInstallable ? <Download className="w-4 h-4 text-amber-400" /> : <Smartphone className="w-4 h-4 text-amber-400" />}
+        {isInstallable ? <Download className="w-4 h-4 text-amber-400 shrink-0" /> : <Smartphone className="w-4 h-4 text-amber-400 shrink-0" />}
         <span>Installer l&apos;app</span>
       </button>
 
       {showGuide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-[#161F33] border border-white/15 p-6 shadow-2xl animate-pop-in">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/75 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="my-auto w-full max-w-md rounded-2xl bg-[#161F33] border border-white/15 p-5 sm:p-6 shadow-2xl animate-pop-in">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display text-lg font-bold text-white flex items-center gap-2">
-                <Smartphone className="w-5 h-5 text-amber-400" />
+              <h3 className="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2 pr-2">
+                <Smartphone className="w-5 h-5 text-amber-400 shrink-0" />
                 <span>Installer LudoSalon sur Android / Mobile</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer shrink-0"
+                aria-label="Fermer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -66,7 +67,7 @@ export const PWAInstallButton: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowGuide(false)}
-              className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
+              className="w-full min-h-[44px] py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
             >
               Compris
             </button>
@@ -82,9 +83,9 @@ export const OfflineIndicator: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-slate-950 shadow-xl">
-      <WifiOff className="w-4 h-4" />
-      <span>Mode hors ligne — Jeux solo disponibles</span>
+    <div className="fixed top-[calc(3.75rem+env(safe-area-inset-top))] left-1/2 -translate-x-1/2 sm:top-auto sm:left-4 sm:bottom-4 sm:translate-x-0 z-50 flex items-center gap-2 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-slate-950 shadow-xl whitespace-nowrap">
+      <WifiOff className="w-4 h-4 shrink-0" />
+      <span>Mode hors ligne — Jeux solo prêts</span>
     </div>
   );
 };

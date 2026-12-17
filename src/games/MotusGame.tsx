@@ -210,7 +210,9 @@ export const MotusGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }
       }
     >
       <div className="flex flex-col items-center gap-4 w-full max-w-md">
-        <div className="h-5 text-xs text-amber-300 font-medium">{notice ?? 'Mot de 5 lettres sans accent'}</div>
+        <div className="min-h-5 text-xs text-amber-300 font-medium text-center leading-snug px-2">
+          {notice ?? 'Mot de 5 lettres sans accent'}
+        </div>
 
         {/* 6x5 TV Studio Word Grid */}
         <div className="w-full max-w-[330px] rounded-2xl bg-gradient-to-b from-[#1D2842] to-[#11192B] border-2 border-white/15 p-3 shadow-[0_22px_45px_-12px_rgba(0,0,0,0.85)]">

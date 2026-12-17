@@ -54,7 +54,14 @@ function generateSudoku(difficulty: Difficulty): { puzzle: number[][]; solution:
   solve(base);
   const solution = base.map((row) => [...row]);
   const puzzle = base.map((row) => [...row]);
-  const toRemove = difficulty === 'easy' ? 38 : 49;
+  const toRemove =
+    difficulty === 'easy'
+      ? 35
+      : difficulty === 'medium'
+      ? 43
+      : difficulty === 'hard'
+      ? 51
+      : 58;
   const cells = shuffleArr(Array.from({ length: 81 }, (_, i) => i));
   for (let i = 0; i < toRemove; i++) {
     const idx = cells[i];

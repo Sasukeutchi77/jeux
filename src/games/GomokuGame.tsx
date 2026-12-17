@@ -92,19 +92,54 @@ function evaluatePoint(board: Cell[][], r: number, c: number, player: 1 | 2): nu
 }
 
 function pickAiMove(board: Cell[][], difficulty: Difficulty): [number, number] | null {
-  const candidates: { r: number; c: number; s: number }[] = [];
+  const candidates: { r: number; c: number; s: number; off: number; def: number }[] = [];
   for (let r = 0; r < SIZE; r++) {
     for (let c = 0; c < SIZE; c++) {
       if (board[r][c] !== 0) continue;
       const off = evaluatePoint(board, r, c, 2);
       const def = evaluatePoint(board, r, c, 1);
-      const combined = difficulty === 'easy' ? off * 0.7 + def * 0.5 + Math.random() * 140 : off * 1.05 + def;
-      candidates.push({ r, c, s: combined });
+      const combined =
+        difficulty === 'easy'
+          ? off * 0.65 + def * 0.45 + Math.random() * 160
+          : difficulty === 'medium'
+          ? off * 0.95 + def * 0.85 + Math.random() * 32
+          : off * 1.12 + def * 1.05;
+      candidates.push({ r, c, s: combined, off, def });
     }
   }
   if (candidates.length === 0) return null;
   candidates.sort((a, b) => b.s - a.s);
-  return [candidates[0].r, candidates[0].c];
+  if (difficulty !== 'extreme') {
+    return [candidates[0].r, candidates[0].c];
+  }
+
+  // Extreme: 2-ply lookahead on top 10 threat candidates
+  const top = candidates.slice(0, 10);
+  if (top[0].off >= 100000) return [top[0].r, top[0].c];
+  let bestNet = -Infinity;
+  let bestPos: [number, number] = [top[0].r, top[0].c];
+  const sim = board.map((row) => [...row]);
+
+  for (const cand of top) {
+    sim[cand.r][cand.c] = 2;
+    let maxOppReply = 0;
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        if (sim[r][c] !== 0) continue;
+        const oppOff = evaluatePoint(sim, r, c, 1);
+        const oppDef = evaluatePoint(sim, r, c, 2);
+        const val = oppOff * 1.1 + oppDef * 0.55;
+        if (val > maxOppReply) maxOppReply = val;
+      }
+    }
+    const netScore = cand.s - maxOppReply * 0.72;
+    sim[cand.r][cand.c] = 0;
+    if (netScore > bestNet) {
+      bestNet = netScore;
+      bestPos = [cand.r, cand.c];
+    }
+  }
+  return bestPos;
 }
 
 export const GomokuGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) => {

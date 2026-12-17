@@ -307,21 +307,21 @@ export const TetrisGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub 
         </div>
       }
     >
-      <div className="flex flex-col items-center gap-3">
-        <div className="rounded-2xl p-2 bg-gradient-to-b from-slate-700 to-slate-950 border border-white/15 shadow-2xl">
+      <div className="flex flex-col items-center gap-2.5 sm:gap-3 w-full max-w-[340px]">
+        <div className="rounded-2xl p-2 bg-gradient-to-b from-slate-700 to-slate-950 border border-white/15 shadow-2xl touch-none">
           <canvas
             ref={canvasRef}
             width={COLS * CELL}
             height={ROWS * CELL}
-            className="rounded-xl block bg-[#070E1A]"
+            className="rounded-xl block bg-[#070E1A] h-[56dvh] max-h-[560px] w-auto aspect-[1/2]"
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-center gap-2.5 w-full">
           <button
             type="button"
             onClick={() => tryMove(-1, 0)}
-            className="w-12 h-11 rounded-xl bg-slate-800 border border-white/15 border-b-[3px] border-b-slate-950 flex items-center justify-center cursor-pointer"
+            className="flex-1 max-w-[68px] h-12 rounded-xl bg-slate-800 border border-white/15 border-b-[3px] border-b-slate-950 flex items-center justify-center cursor-pointer active:translate-y-0.5"
             aria-label="Gauche"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -329,7 +329,7 @@ export const TetrisGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub 
           <button
             type="button"
             onClick={tryRotate}
-            className="w-12 h-11 rounded-xl bg-amber-500 text-slate-950 border border-amber-300 border-b-[3px] border-b-amber-700 flex items-center justify-center cursor-pointer"
+            className="flex-1 max-w-[68px] h-12 rounded-xl bg-amber-500 text-slate-950 border border-amber-300 border-b-[3px] border-b-amber-700 flex items-center justify-center cursor-pointer active:translate-y-0.5"
             aria-label="Pivoter"
           >
             <RotateCw className="w-5 h-5" />
@@ -337,7 +337,7 @@ export const TetrisGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub 
           <button
             type="button"
             onClick={hardDrop}
-            className="w-12 h-11 rounded-xl bg-sky-500 text-slate-950 border border-sky-300 border-b-[3px] border-b-sky-700 flex items-center justify-center cursor-pointer"
+            className="flex-1 max-w-[68px] h-12 rounded-xl bg-sky-500 text-slate-950 border border-sky-300 border-b-[3px] border-b-sky-700 flex items-center justify-center cursor-pointer active:translate-y-0.5"
             aria-label="Chute rapide"
           >
             <ArrowDown className="w-5 h-5" />
@@ -345,7 +345,7 @@ export const TetrisGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub 
           <button
             type="button"
             onClick={() => tryMove(1, 0)}
-            className="w-12 h-11 rounded-xl bg-slate-800 border border-white/15 border-b-[3px] border-b-slate-950 flex items-center justify-center cursor-pointer"
+            className="flex-1 max-w-[68px] h-12 rounded-xl bg-slate-800 border border-white/15 border-b-[3px] border-b-slate-950 flex items-center justify-center cursor-pointer active:translate-y-0.5"
             aria-label="Droite"
           >
             <ArrowRight className="w-5 h-5" />

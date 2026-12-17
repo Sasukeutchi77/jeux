@@ -118,6 +118,71 @@ function countPieces(board: Board) {
   return { p1, p2 };
 }
 
+function applyCheckersMoveSim(board: Board, move: Move): { next: Board; promoted: boolean } {
+  const next = board.map((r) => r.map((c) => (c ? { ...c } : null)));
+  const moving = next[move.fromR][move.fromC]!;
+  next[move.fromR][move.fromC] = null;
+  if (move.captured) next[move.captured.r][move.captured.c] = null;
+  const shouldPromote = !moving.king && ((moving.player === 1 && move.toR === 0) || (moving.player === 2 && move.toR === 7));
+  next[move.toR][move.toC] = { player: moving.player, king: moving.king || shouldPromote };
+  return { next, promoted: shouldPromote };
+}
+
+function evalCheckersBoard(board: Board): number {
+  let score = 0;
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = board[r][c];
+      if (!p) continue;
+      const base = p.king ? 260 : 100;
+      const center = c >= 2 && c <= 5 ? 8 : 0;
+      const adv = p.king ? 0 : p.player === 2 ? r * 6 : (7 - r) * 6;
+      const val = base + center + adv;
+      score += p.player === 2 ? val : -val;
+    }
+  }
+  return score;
+}
+
+function minimaxCheckers(
+  board: Board,
+  depth: number,
+  alpha: number,
+  beta: number,
+  turnPlayer: Player,
+  lockedPos: { r: number; c: number } | null
+): number {
+  const moves = getAllValidMoves(board, turnPlayer, lockedPos);
+  if (moves.length === 0) {
+    return turnPlayer === 2 ? -50000 - depth : 50000 + depth;
+  }
+  if (depth <= 0) {
+    return evalCheckersBoard(board);
+  }
+
+  const maximizing = turnPlayer === 2;
+  let best = maximizing ? -Infinity : Infinity;
+
+  for (const m of moves) {
+    const { next, promoted } = applyCheckersMoveSim(board, m);
+    const moreCaps = !promoted && m.captured ? getCapturesForPiece(next, m.toR, m.toC) : [];
+    const nextPlayer: Player = moreCaps.length > 0 ? turnPlayer : turnPlayer === 1 ? 2 : 1;
+    const nextLock = moreCaps.length > 0 ? { r: m.toR, c: m.toC } : null;
+    const nextDepth = moreCaps.length > 0 ? depth : depth - 1;
+    const val = minimaxCheckers(next, nextDepth, alpha, beta, nextPlayer, nextLock);
+    if (maximizing) {
+      if (val > best) best = val;
+      alpha = Math.max(alpha, best);
+      if (alpha >= beta) break;
+    } else {
+      if (val < best) best = val;
+      beta = Math.min(beta, best);
+      if (alpha >= beta) break;
+    }
+  }
+  return best;
+}
+
 export const CheckersGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) => {
   const [phase, setPhase] = useState<ShellPhase>('TITLE_MENU');
   const [mode, setMode] = useState<GameMode>('ai');
@@ -297,24 +362,37 @@ export const CheckersGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHu
       let chosen: Move;
       if (difficulty === 'easy') {
         chosen = moves[Math.floor(Math.random() * moves.length)];
-      } else {
+      } else if (difficulty === 'medium') {
         let bestScore = -9999;
         let bestMoves: Move[] = [];
         for (const m of moves) {
-          let score = 0;
+          let score = Math.random() * 10;
           if (m.captured) score += 50;
           if (m.toR === 7 && !board[m.fromR][m.fromC]?.king) score += 35;
           if (m.toC >= 2 && m.toC <= 5) score += 5;
-          const sim = board.map((r) => r.map((c) => (c ? { ...c } : null)));
-          sim[m.toR][m.toC] = sim[m.fromR][m.fromC];
-          sim[m.fromR][m.fromC] = null;
-          if (m.captured) sim[m.captured.r][m.captured.c] = null;
-          const oppCaps = getAllValidMoves(sim, 1, null).filter((om) => om.captured);
+          const { next } = applyCheckersMoveSim(board, m);
+          const oppCaps = getAllValidMoves(next, 1, null).filter((om) => om.captured);
           if (oppCaps.length > 0) score -= 30;
           if (score > bestScore) {
             bestScore = score;
             bestMoves = [m];
-          } else if (score === bestScore) {
+          }
+        }
+        chosen = bestMoves[0] ?? moves[0];
+      } else {
+        const searchDepth = difficulty === 'extreme' ? 4 : 2;
+        let bestScore = -Infinity;
+        let bestMoves: Move[] = [];
+        for (const m of moves) {
+          const { next, promoted } = applyCheckersMoveSim(board, m);
+          const moreCaps = !promoted && m.captured ? getCapturesForPiece(next, m.toR, m.toC) : [];
+          const nextPlayer: Player = moreCaps.length > 0 ? 2 : 1;
+          const nextLock = moreCaps.length > 0 ? { r: m.toR, c: m.toC } : null;
+          const sc = minimaxCheckers(next, searchDepth - (moreCaps.length > 0 ? 0 : 1), -Infinity, Infinity, nextPlayer, nextLock);
+          if (sc > bestScore) {
+            bestScore = sc;
+            bestMoves = [m];
+          } else if (sc === bestScore) {
             bestMoves.push(m);
           }
         }
@@ -409,7 +487,7 @@ export const CheckersGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHu
       }
     >
       <div className="flex flex-col items-center gap-3 w-full max-w-[540px]">
-        <div className="w-full flex items-center justify-between text-xs font-medium text-slate-300 h-7">
+        <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-300 min-h-7 px-0.5">
           <div>
             {mustCapture && canActNow ? (
               <span className="text-amber-400 font-semibold">Prise obligatoire disponible</span>

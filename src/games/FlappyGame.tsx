@@ -229,7 +229,7 @@ export const FlappyGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub 
         </div>
       }
     >
-      <div className="w-full max-w-[400px] aspect-[4/5] rounded-2xl p-2 bg-gradient-to-b from-slate-700 to-slate-950 border border-white/15 shadow-2xl touch-none">
+      <div className="w-full max-w-[min(400px,54dvh)] aspect-[4/5] rounded-2xl p-2 bg-gradient-to-b from-slate-700 to-slate-950 border border-white/15 shadow-2xl touch-none">
         <canvas
           ref={canvasRef}
           width={W}

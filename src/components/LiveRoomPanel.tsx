@@ -99,13 +99,13 @@ export const LiveRoomPanel: React.FC<LiveRoomPanelProps> = ({ room, playerId, my
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-40"
+      className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 sm:right-4 z-40"
       onClick={() => {
         if (inVoice) retryRemoteAudioPlayback();
       }}
     >
       {!open ? (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {/* 1-tap Voice Quick Control */}
           <button
             type="button"
@@ -118,7 +118,7 @@ export const LiveRoomPanel: React.FC<LiveRoomPanelProps> = ({ room, playerId, my
                   : 'Couper votre micro'
                 : 'Rejoindre le chat vocal'
             }
-            className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-semibold shadow-xl transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 sm:gap-2 min-h-[42px] px-3 sm:px-3.5 py-2 rounded-xl border text-[11px] sm:text-xs font-semibold shadow-xl transition-colors cursor-pointer whitespace-nowrap ${
               inVoice
                 ? muted
                   ? 'bg-rose-950/90 hover:bg-rose-900 border-rose-400/50 text-rose-100'
@@ -149,7 +149,7 @@ export const LiveRoomPanel: React.FC<LiveRoomPanelProps> = ({ room, playerId, my
                   ? 'Micro coupé'
                   : 'Vocal actif'
                 : remotePeersWaiting.length > 0
-                ? `Rejoindre vocal (${remotePeersWaiting.length})`
+                ? `Vocal (${remotePeersWaiting.length})`
                 : 'Vocal'}
             </span>
             {inVoice && !muted && <AudioBars level={localLevel} active={localSpeaking} />}
@@ -164,7 +164,7 @@ export const LiveRoomPanel: React.FC<LiveRoomPanelProps> = ({ room, playerId, my
               }}
               title="Quitter le vocal"
               aria-label="Quitter le vocal"
-              className="p-2.5 rounded-xl bg-rose-500/90 hover:bg-rose-400 text-slate-950 border border-rose-300/40 shadow-xl transition-colors cursor-pointer"
+              className="min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl bg-rose-500/90 hover:bg-rose-400 text-slate-950 border border-rose-300/40 shadow-xl transition-colors cursor-pointer"
             >
               <PhoneOff className="w-4 h-4" />
             </button>
@@ -177,17 +177,17 @@ export const LiveRoomPanel: React.FC<LiveRoomPanelProps> = ({ room, playerId, my
               sound.playClick();
               setOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#161F33] hover:bg-slate-800 border border-emerald-400/40 text-xs font-semibold text-white shadow-xl cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 sm:gap-2 min-h-[42px] px-3 sm:px-3.5 py-2 rounded-xl bg-[#161F33] hover:bg-slate-800 border border-emerald-400/40 text-[11px] sm:text-xs font-semibold text-white shadow-xl cursor-pointer whitespace-nowrap"
           >
             <MessageSquare className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Salle {room.code}</span>
+            <span className="font-mono-num">{room.code}</span>
             {room.chat?.length > 0 && (
               <span className="font-mono-num text-amber-400">({room.chat.length})</span>
             )}
           </button>
         </div>
       ) : (
-        <div className="w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#161F33] border border-white/15 shadow-2xl overflow-hidden animate-pop-in">
+        <div className="w-80 max-w-[calc(100vw-1.5rem)] max-h-[min(76dvh,520px)] overflow-y-auto rounded-2xl bg-[#161F33] border border-white/15 shadow-2xl animate-pop-in">
           <div className="px-3.5 py-2.5 bg-[#0F172A] border-b border-white/10 flex items-center justify-between">
             <div className="text-xs font-semibold text-white flex items-center gap-2">
               <span>

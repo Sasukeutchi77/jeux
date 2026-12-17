@@ -124,8 +124,8 @@ export const OnlineLobbyModal: React.FC<OnlineLobbyModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-2xl bg-[#161F33] border border-white/15 p-6 shadow-2xl animate-pop-in">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/80 p-3 sm:p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xs">
+      <div className="my-auto w-full max-w-lg rounded-2xl bg-[#161F33] border border-white/15 p-5 sm:p-6 shadow-2xl animate-pop-in">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
             <Globe className="w-5 h-5 text-emerald-400" />
@@ -239,7 +239,7 @@ export const OnlineLobbyModal: React.FC<OnlineLobbyModalProps> = ({
                 value={pseudo}
                 onChange={(e) => setPseudo(e.target.value)}
                 placeholder="Ex: Alex"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0F172A] border border-white/10 text-sm text-white focus:outline-none focus:border-amber-400"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#0F172A] border border-white/10 text-sm text-white focus:outline-none focus:border-amber-400"
               />
             </div>
 
@@ -248,9 +248,9 @@ export const OnlineLobbyModal: React.FC<OnlineLobbyModalProps> = ({
                 type="button"
                 disabled={loading}
                 onClick={handleCreate}
-                className="py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 whitespace-nowrap"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 shrink-0" />
                 <span>Créer une salle</span>
               </button>
 
@@ -261,13 +261,13 @@ export const OnlineLobbyModal: React.FC<OnlineLobbyModalProps> = ({
                   value={joinCode}
                   onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                   placeholder="Code (6 car.)"
-                  className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#0F172A] border border-white/10 text-sm font-mono-num uppercase text-white focus:outline-none focus:border-emerald-400"
+                  className="flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl bg-[#0F172A] border border-white/10 text-sm font-mono-num uppercase text-white focus:outline-none focus:border-emerald-400"
                 />
                 <button
                   type="button"
                   disabled={loading || joinCode.trim().length < 4}
                   onClick={() => handleJoin(joinCode)}
-                  className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm cursor-pointer disabled:opacity-40"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm cursor-pointer disabled:opacity-40 whitespace-nowrap"
                 >
                   Rejoindre
                 </button>

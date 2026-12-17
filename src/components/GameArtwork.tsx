@@ -481,5 +481,158 @@ export const GameArtwork: React.FC<GameArtworkProps> = ({ id, className = 'w-14 
           <circle cx="32" cy="43" r="2.5" fill="#38BDF8" />
         </svg>
       );
+    case 'quoridor':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#432312" stroke="#D97706" strokeOpacity="0.6" strokeWidth="1.8" />
+          <rect x="13" y="13" width="16" height="16" rx="3" fill="#78482B" />
+          <rect x="35" y="13" width="16" height="16" rx="3" fill="#78482B" />
+          <rect x="13" y="35" width="16" height="16" rx="3" fill="#78482B" />
+          <rect x="35" y="35" width="16" height="16" rx="3" fill="#78482B" />
+          <rect x="12" y="30" width="24" height="4" rx="2" fill="#F59E0B" />
+          <rect x="30" y="14" width="4" height="24" rx="2" fill="#F59E0B" />
+          <circle cx="21" cy="43" r="5" fill="#FFFDF7" />
+          <circle cx="43" cy="21" r="5" fill="#E11D48" />
+        </svg>
+      );
+    case 'backgammon':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#1D3B2C" stroke="#B45309" strokeWidth="2.5" />
+          <polygon points="12,10 22,10 17,31" fill="#D7C3A3" />
+          <polygon points="22,10 32,10 27,31" fill="#6B2D24" />
+          <polygon points="36,54 46,54 41,33" fill="#D7C3A3" />
+          <polygon points="46,54 56,54 51,33" fill="#6B2D24" />
+          <circle cx="17" cy="17" r="4" fill="#FFFDF7" stroke="#78350F" strokeWidth="1" />
+          <circle cx="41" cy="47" r="4" fill="#E11D48" stroke="#FECDD3" strokeWidth="1" />
+          <rect x="30" y="8" width="4" height="48" fill="#4A2511" />
+        </svg>
+      );
+    case 'hex':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#1E140E" stroke="#F59E0B" strokeOpacity="0.45" strokeWidth="1.8" />
+          <polygon points="24,14 31,18 31,26 24,30 17,26 17,18" fill="#E11D48" stroke="#FECDD3" strokeWidth="1.2" />
+          <polygon points="39,14 46,18 46,26 39,30 32,26 32,18" fill="#0284C7" stroke="#BAE6FD" strokeWidth="1.2" />
+          <polygon points="31.5,27 38.5,31 38.5,39 31.5,43 24.5,39 24.5,31" fill="#E11D48" stroke="#FECDD3" strokeWidth="1.2" />
+          <polygon points="46.5,27 53.5,31 53.5,39 46.5,43 39.5,39 39.5,31" fill="#E8D8BC" stroke="#78350F" strokeWidth="1.2" />
+          <polygon points="24,40 31,44 31,52 24,56 17,52 17,44" fill="#0284C7" stroke="#BAE6FD" strokeWidth="1.2" />
+        </svg>
+      );
+    case 'poker':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#0F5132" stroke="#10B981" strokeOpacity="0.5" strokeWidth="1.8" />
+          <rect x="13" y="15" width="21" height="30" rx="4" transform="rotate(-10 13 15)" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+          <rect x="29" y="14" width="21" height="30" rx="4" transform="rotate(9 29 14)" fill="#FAF6EC" stroke="#C7B99D" strokeWidth="1.2" />
+          <text x="17" y="30" fill="#0F172A" fontSize="12" fontWeight="900">A♠</text>
+          <text x="34" y="31" fill="#DC2626" fontSize="12" fontWeight="900">A♥</text>
+          <circle cx="44" cy="46" r="8" fill="#F59E0B" stroke="#FEF3C7" strokeWidth="2" strokeDasharray="3 2" />
+        </svg>
+      );
+    case 'hearts':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#0F5132" stroke="#EC4899" strokeOpacity="0.5" strokeWidth="1.8" />
+          <rect x="15" y="14" width="22" height="32" rx="4.5" transform="rotate(-8 15 14)" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.4" />
+          <rect x="27" y="16" width="22" height="32" rx="4.5" transform="rotate(8 27 16)" fill="#FAF6EC" stroke="#C7B99D" strokeWidth="1.4" />
+          <text x="18" y="33" fill="#DC2626" fontSize="14" fontWeight="900">♥</text>
+          <text x="33" y="36" fill="#0F172A" fontSize="13" fontWeight="900">D♠</text>
+        </svg>
+      );
+    case 'bluff':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#1E1B2E" stroke="#F43F5E" strokeOpacity="0.5" strokeWidth="1.8" />
+          <rect x="13" y="16" width="21" height="30" rx="4" transform="rotate(-12 13 16)" fill="#881337" stroke="#FDE68A" strokeWidth="1.4" />
+          <rect x="29" y="14" width="21" height="30" rx="4" transform="rotate(10 29 14)" fill="#FAF6EC" stroke="#CBD5E1" strokeWidth="1.4" />
+          <text x="36" y="34" fill="#F43F5E" fontSize="15" fontWeight="900" fontFamily="Outfit, sans-serif">?!</text>
+        </svg>
+      );
+    case 'petitbac':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#141D2F" stroke="#F59E0B" strokeOpacity="0.5" strokeWidth="1.8" />
+          <rect x="12" y="12" width="22" height="22" rx="5" fill="#F59E0B" />
+          <text x="17" y="28" fill="#0F172A" fontSize="15" fontWeight="900" fontFamily="Outfit, sans-serif">A</text>
+          <line x1="38" y1="17" x2="52" y2="17" stroke="#E2E8F0" strokeWidth="3" strokeLinecap="round" />
+          <line x1="38" y1="26" x2="50" y2="26" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
+          <line x1="14" y1="42" x2="50" y2="42" stroke="#10B981" strokeWidth="3" strokeLinecap="round" />
+          <line x1="14" y1="50" x2="42" y2="50" stroke="#64748B" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
+    case 'quiz':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#1E1B4B" stroke="#818CF8" strokeOpacity="0.55" strokeWidth="1.8" />
+          <circle cx="32" cy="27" r="14" fill="#4F46E5" stroke="#C7D2FE" strokeWidth="1.8" />
+          <text x="27" y="33" fill="#FFFFFF" fontSize="18" fontWeight="900" fontFamily="Outfit, sans-serif">?</text>
+          <rect x="14" y="46" width="16" height="6" rx="3" fill="#10B981" />
+          <rect x="34" y="46" width="16" height="6" rx="3" fill="#F59E0B" />
+        </svg>
+      );
+    case 'billiards':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#0B3D26" stroke="#7C4724" strokeWidth="3" />
+          <circle cx="14" cy="14" r="4" fill="#070B12" />
+          <circle cx="50" cy="14" r="4" fill="#070B12" />
+          <circle cx="36" cy="28" r="8.5" fill="#0F172A" />
+          <circle cx="36" cy="28" r="4" fill="#FFFFFF" />
+          <text x="33.8" y="30.5" fill="#0F172A" fontSize="6.5" fontWeight="900">8</text>
+          <circle cx="21" cy="43" r="6.5" fill="#FFFDF7" />
+          <line x1="12" y1="52" x2="17" y2="47" stroke="#E6C28A" strokeWidth="3.2" strokeLinecap="round" />
+        </svg>
+      );
+    case 'airhockey':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#091526" stroke="#38BDF8" strokeOpacity="0.55" strokeWidth="2" />
+          <line x1="8" y1="32" x2="56" y2="32" stroke="#38BDF8" strokeOpacity="0.3" strokeWidth="1.5" />
+          <circle cx="32" cy="32" r="9" stroke="#38BDF8" strokeOpacity="0.3" strokeWidth="1.5" />
+          <circle cx="21" cy="45" r="7" fill="#0284C7" stroke="#BAE6FD" strokeWidth="1.8" />
+          <circle cx="43" cy="19" r="7" fill="#E11D48" stroke="#FECDD3" strokeWidth="1.8" />
+          <circle cx="32" cy="32" r="4.5" fill="#FACC15" />
+        </svg>
+      );
+    case 'coupletruth':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#2A1020" stroke="#FB7185" strokeOpacity="0.55" strokeWidth="1.8" />
+          <rect x="13" y="16" width="21" height="30" rx="4" transform="rotate(-10 13 16)" fill="#4F46E5" stroke="#C7D2FE" strokeWidth="1.4" />
+          <rect x="29" y="14" width="21" height="30" rx="4" transform="rotate(10 29 14)" fill="#E11D48" stroke="#FECDD3" strokeWidth="1.4" />
+          <path d="M39 27 C39 24.5 35.5 24 34 26 C32.5 24 29 24.5 29 27 C29 30.5 34 34.5 34 34.5 C34 34.5 39 30.5 39 27 Z" fill="#FFFFFF" />
+        </svg>
+      );
+    case 'couplesync':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#240E21" stroke="#EC4899" strokeOpacity="0.55" strokeWidth="1.8" />
+          <circle cx="25" cy="32" r="11" fill="#E11D48" fillOpacity="0.75" stroke="#FECDD3" strokeWidth="1.4" />
+          <circle cx="39" cy="32" r="11" fill="#F59E0B" fillOpacity="0.7" stroke="#FEF08A" strokeWidth="1.4" />
+          <path d="M32 28 C32 26.5 29.8 26 29 27.2 C28.2 26 26 26.5 26 28 C26 30.5 29 33 29 33 C29 33 32 30.5 32 28 Z" fill="#FFFFFF" transform="translate(3 2)" />
+        </svg>
+      );
+    case 'couplewho':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#291224" stroke="#FB7185" strokeOpacity="0.5" strokeWidth="1.8" />
+          <circle cx="22" cy="25" r="7" fill="#FB7185" />
+          <circle cx="42" cy="25" r="7" fill="#F59E0B" />
+          <path d="M13 47 C13 39 31 39 31 47" fill="#FB7185" fillOpacity="0.85" />
+          <path d="M33 47 C33 39 51 39 51 47" fill="#F59E0B" fillOpacity="0.85" />
+          <text x="28.5" y="21" fill="#FFFFFF" fontSize="11" fontWeight="900">?</text>
+        </svg>
+      );
+    case 'lovetrail':
+      return (
+        <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#2A0F1D" stroke="#F43F5E" strokeOpacity="0.55" strokeWidth="1.8" />
+          <path d="M16 46 H48 V32 H16 V18 H44" stroke="#FB7185" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="16" cy="46" r="4.5" fill="#F43F5E" />
+          <circle cx="28" cy="32" r="4.5" fill="#F59E0B" />
+          <path d="M49 17 C49 14.5 45.5 14 44 16 C42.5 14 39 14.5 39 17 C39 20.5 44 24.5 44 24.5 C44 24.5 49 20.5 49 17 Z" fill="#FDE68A" />
+        </svg>
+      );
   }
 };

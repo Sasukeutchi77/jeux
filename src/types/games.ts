@@ -34,9 +34,23 @@ export type GameId =
   | 'pong'
   | 'flappy'
   | 'whackamole'
-  | 'spaceshooter';
+  | 'spaceshooter'
+  | 'quoridor'
+  | 'backgammon'
+  | 'hex'
+  | 'poker'
+  | 'hearts'
+  | 'bluff'
+  | 'petitbac'
+  | 'quiz'
+  | 'billiards'
+  | 'airhockey'
+  | 'coupletruth'
+  | 'couplesync'
+  | 'couplewho'
+  | 'lovetrail';
 
-export type GameCategory = 'plateau' | 'cartes-des' | 'puzzles' | 'arcade';
+export type GameCategory = 'plateau' | 'cartes-des' | 'puzzles' | 'arcade' | 'couples';
 
 export type GameMode = 'ai' | 'local' | 'solo' | 'online';
 
@@ -86,6 +100,7 @@ export const GAMES_CATALOG: GameMetadata[] = [
     durationLabel: '4 min',
     modes: ['ai', 'online'],
     maxOnlinePlayers: 2,
+    hasDifficulty: true,
     accentColor: '#EF4444',
     rules: [
       'Jouez une carte de la même couleur ou du même symbole que la pile centrale.',
@@ -160,6 +175,7 @@ export const GAMES_CATALOG: GameMetadata[] = [
     playersLabel: 'IA · 2J Local',
     durationLabel: '6 min',
     modes: ['ai', 'local'],
+    hasDifficulty: true,
     accentColor: '#F59E0B',
     rules: [
       'Lancez le dé : obtenez un 6 pour sortir un pion de votre écurie (ou rejouer).',
@@ -196,6 +212,7 @@ export const GAMES_CATALOG: GameMetadata[] = [
     playersLabel: 'Contre l’IA',
     durationLabel: '6 min',
     modes: ['ai'],
+    hasDifficulty: true,
     accentColor: '#06B6D4',
     rules: [
       'Placez vos 5 navires manuellement ou aléatoirement avant la bataille.',
@@ -214,6 +231,7 @@ export const GAMES_CATALOG: GameMetadata[] = [
     durationLabel: '4 min',
     modes: ['ai', 'online'],
     maxOnlinePlayers: 2,
+    hasDifficulty: true,
     accentColor: '#F59E0B',
     rules: [
       'Posez un domino correspondant à l’une des deux extrémités de la chaîne.',
@@ -231,6 +249,7 @@ export const GAMES_CATALOG: GameMetadata[] = [
     playersLabel: 'Solo · IA · 2J',
     durationLabel: '6 min',
     modes: ['ai', 'local', 'solo'],
+    hasDifficulty: true,
     accentColor: '#EC4899',
     rules: [
       'Jusqu’à 3 lancers par tour : cliquez sur les dés à conserver entre chaque lancer.',
@@ -322,7 +341,7 @@ export const GAMES_CATALOG: GameMetadata[] = [
     rules: [
       'Dirigez le serpent vers les fruits pour allonger votre corps et marquer des points.',
       'Attrapez le fruit doré temporaire avant sa disparition pour +30 points bonus.',
-      'En mode Classique les murs sont mortels ; en mode Détente vous traversez les bords.'
+      'Sans murs traverse les bords ; Moyen, Rapide et Extrême accélèrent avec des murs mortels.'
     ],
     controlsHint: 'Flèches · ZQSD · Ou croix directionnelle tactile'
   },
@@ -500,6 +519,7 @@ export const GAMES_CATALOG: GameMetadata[] = [
     durationLabel: '2 min',
     modes: ['ai', 'online'],
     maxOnlinePlayers: 2,
+    hasDifficulty: true,
     accentColor: '#8B5CF6',
     rules: [
       'La Pierre écrase les Ciseaux, les Ciseaux coupent la Feuille, la Feuille enveloppe la Pierre.',
@@ -517,6 +537,7 @@ export const GAMES_CATALOG: GameMetadata[] = [
     playersLabel: 'IA · 2J Local',
     durationLabel: '4 min',
     modes: ['ai', 'local'],
+    hasDifficulty: true,
     accentColor: '#F59E0B',
     rules: [
       'Jusqu’à 3 lancers par tour en verrouillant les dés de votre choix après le premier lancer.',
@@ -557,7 +578,7 @@ export const GAMES_CATALOG: GameMetadata[] = [
     rules: [
       'Composez une rangée de 4 couleurs parmi 6 teintes disponibles.',
       'Pion noir : couleur exacte à la bonne place · Pion blanc : bonne couleur mal placée.',
-      'Trouvez le code secret en 10 tentatives ou moins.'
+      'Trouvez le code secret en 6 à 10 tentatives selon le niveau choisi.'
     ],
     controlsHint: 'Choisir les couleurs puis cliquer sur « Valider la ligne »'
   },
@@ -697,5 +718,266 @@ export const GAMES_CATALOG: GameMetadata[] = [
       'Évitez toute collision et détruisez les menaces avant qu’elles ne percent vos boucliers.'
     ],
     controlsHint: 'Souris / Doigt / Flèches Gauche-Droite'
+  },
+  {
+    id: 'quoridor',
+    title: 'Quoridor',
+    subtitle: 'Atteignez la ligne opposée en posant des barrières en bois pour freiner l’adversaire.',
+    category: 'plateau',
+    categoryLabel: 'Plateau',
+    playersLabel: 'IA · 2J · En ligne',
+    durationLabel: '5 min',
+    modes: ['ai', 'local', 'online'],
+    maxOnlinePlayers: 2,
+    hasDifficulty: true,
+    accentColor: '#D97706',
+    rules: [
+      'À votre tour, déplacez votre pion d’une case orthogonale ou posez une barrière de 2 cases.',
+      'Vous pouvez sauter par-dessus le pion adverse s’il se trouve juste devant vous.',
+      'Il est interdit d’enfermer totalement un joueur : un chemin vers la sortie doit toujours exister.'
+    ],
+    controlsHint: 'Choisir Déplacer ou Mur puis toucher le plateau'
+  },
+  {
+    id: 'backgammon',
+    title: 'Backgammon',
+    subtitle: 'Course tactique sur 24 flèches : capturez les pions isolés et sortez vos 15 dames.',
+    category: 'plateau',
+    categoryLabel: 'Plateau',
+    playersLabel: 'IA · 2J · En ligne',
+    durationLabel: '8 min',
+    modes: ['ai', 'local', 'online'],
+    maxOnlinePlayers: 2,
+    hasDifficulty: true,
+    accentColor: '#B45309',
+    rules: [
+      'Lancez les 2 dés et avancez vos pions selon les valeurs obtenues (double = 4 coups).',
+      'Atterrir sur une flèche contenant un seul pion adverse l’envoie sur la barre centrale.',
+      'Une fois vos 15 pions ramenés dans votre jan intérieur, sortez-les tous pour gagner.'
+    ],
+    controlsHint: 'Lancer les dés puis toucher un pion puis sa flèche cible'
+  },
+  {
+    id: 'hex',
+    title: 'Hex (Ponts)',
+    subtitle: 'Reliez vos deux bords opposés sur un damier hexagonal sans égalité possible.',
+    category: 'plateau',
+    categoryLabel: 'Plateau',
+    playersLabel: 'IA · 2J · En ligne',
+    durationLabel: '4 min',
+    modes: ['ai', 'local', 'online'],
+    maxOnlinePlayers: 2,
+    hasDifficulty: true,
+    accentColor: '#E11D48',
+    rules: [
+      'Rubis doit relier le bord Haut au bord Bas ; Saphir doit relier le bord Gauche au bord Droit.',
+      'Posez à tour de rôle un jeton sur n’importe quel hexagone libre.',
+      'Le premier joueur à former une chaîne continue entre ses deux bords l’emporte.'
+    ],
+    controlsHint: 'Touchez un hexagone libre pour poser votre pion'
+  },
+  {
+    id: 'poker',
+    title: 'Poker Hold’em',
+    subtitle: 'Duel Texas Hold’em sur tapis vert : mises, relances, bluff et abattage final.',
+    category: 'cartes-des',
+    categoryLabel: 'Cartes & Dés',
+    playersLabel: 'IA · En ligne',
+    durationLabel: '6 min',
+    modes: ['ai', 'online'],
+    maxOnlinePlayers: 2,
+    hasDifficulty: true,
+    accentColor: '#10B981',
+    rules: [
+      'Combinez vos 2 cartes privées avec les 5 cartes communes pour former la meilleure main de 5 cartes.',
+      'Parole, Suivre, Relancer +40 ou Tapis sur 4 tours d’enchères (Preflop à River).',
+      'Le joueur avec le plus gros tapis après 8 mains (ou qui met l’autre à sec) gagne.'
+    ],
+    controlsHint: 'Boutons Se coucher / Suivre / Relancer / Tapis'
+  },
+  {
+    id: 'hearts',
+    title: 'Dame de Pique',
+    subtitle: 'Jeu de plis à 4 joueurs : esquivez les Cœurs et surtout la redoutable Dame de Pique.',
+    category: 'cartes-des',
+    categoryLabel: 'Cartes & Dés',
+    playersLabel: 'Bots · En ligne (4J)',
+    durationLabel: '7 min',
+    modes: ['ai', 'online'],
+    maxOnlinePlayers: 4,
+    hasDifficulty: true,
+    accentColor: '#EC4899',
+    rules: [
+      'Le 2 de Trèfle entame le premier pli ; vous devez toujours fournir la couleur demandée si possible.',
+      'Chaque Cœur ramassé vaut +1 point, et la Dame de Pique vaut +13 points !',
+      'Dès qu’un joueur atteint 50 points, celui qui a le plus petit score gagne.'
+    ],
+    controlsHint: 'Touchez une carte surlignée dans votre main pour la jouer'
+  },
+  {
+    id: 'bluff',
+    title: 'Menteur (Bluff)',
+    subtitle: 'Posez vos cartes face cachée, bluffez sur leur valeur et criez Menteur au bon moment !',
+    category: 'cartes-des',
+    categoryLabel: 'Cartes & Dés',
+    playersLabel: 'Bots · En ligne (4J)',
+    durationLabel: '4 min',
+    modes: ['ai', 'online'],
+    maxOnlinePlayers: 4,
+    hasDifficulty: true,
+    accentColor: '#F43F5E',
+    rules: [
+      'Sélectionnez 1 à 3 cartes et annoncez le rang imposé (ou choisissez le rang pour ouvrir le pli).',
+      'Les autres joueurs peuvent soit surenchérir sur ce rang, soit crier « Menteur ! ».',
+      'Si le joueur accusé a menti, il ramasse toute la pile centrale ; sinon c’est l’accusateur qui ramasse.'
+    ],
+    controlsHint: 'Sélectionnez 1 à 3 cartes puis Posez ou criez Menteur !'
+  },
+  {
+    id: 'petitbac',
+    title: 'Petit Bac Express',
+    subtitle: '3 manches chrono de 45s pour trouver Prénom, Pays, Animal, Fruit et Métier en français.',
+    category: 'puzzles',
+    categoryLabel: 'Puzzles',
+    playersLabel: 'Solo · IA · En ligne',
+    durationLabel: '3 min',
+    modes: ['ai', 'solo', 'online'],
+    maxOnlinePlayers: 2,
+    hasDifficulty: true,
+    accentColor: '#F59E0B',
+    rules: [
+      'Une lettre est tirée au sort pour chaque manche de 45 secondes.',
+      'Remplissez les 5 catégories avec des mots commençant par cette lettre.',
+      'Mot unique face à l’adversaire = +15 pts, mot différent = +10 pts, mot identique = +5 pts.'
+    ],
+    controlsHint: 'Saisir les mots au clavier puis Valider ma manche'
+  },
+  {
+    id: 'quiz',
+    title: 'Quiz Chrono',
+    subtitle: '10 questions de culture générale en rafale avec bonus vitesse et duels en direct.',
+    category: 'puzzles',
+    categoryLabel: 'Puzzles',
+    playersLabel: 'Solo · IA · En ligne',
+    durationLabel: '3 min',
+    modes: ['ai', 'solo', 'online'],
+    maxOnlinePlayers: 2,
+    hasDifficulty: true,
+    accentColor: '#6366F1',
+    rules: [
+      'Répondez à 10 questions variées (Histoire, Sciences, Géo, Cinéma, Sport) en 15s max chacune.',
+      'Plus vous répondez vite avec justesse, plus votre bonus de vitesse grimpe.',
+      'Obtenez le score total le plus élevé face à l’IA ou à votre ami en ligne.'
+    ],
+    controlsHint: 'Touchez l’une des 4 propositions avant la fin du chrono'
+  },
+  {
+    id: 'billiards',
+    title: 'Billard 8-Ball',
+    subtitle: 'Table de billard en acajou & feutre vert avec physique réaliste et visée tactile.',
+    category: 'arcade',
+    categoryLabel: 'Arcade',
+    playersLabel: 'IA · 2J · En ligne',
+    durationLabel: '5 min',
+    modes: ['ai', 'local', 'online'],
+    maxOnlinePlayers: 2,
+    hasDifficulty: true,
+    accentColor: '#10B981',
+    rules: [
+      'Glissez sur le tapis pour orienter votre queue de billard et doser la puissance de frappe.',
+      'Empochez toutes les billes de votre groupe (Pleines Or ou Rayées Rubis) avant de viser la 8 noire.',
+      'Empocher la bille 8 trop tôt ou commettre une faute sur celle-ci fait perdre la partie.'
+    ],
+    controlsHint: 'Glisser sur la table pour viser et relâcher pour tirer'
+  },
+  {
+    id: 'airhockey',
+    title: 'Air Hockey',
+    subtitle: 'Duels électriques sur patinoire lumineuse : réflexes purs en solo ou à 2 sur un écran !',
+    category: 'arcade',
+    categoryLabel: 'Arcade',
+    playersLabel: 'IA · 2J Local',
+    durationLabel: '2 min',
+    modes: ['ai', 'local'],
+    hasDifficulty: true,
+    accentColor: '#38BDF8',
+    rules: [
+      'Déplacez votre maillet dans votre moitié de patinoire pour frapper le palet doré.',
+      'En mode 2J Local, deux joueurs peuvent jouer face à face simultanément sur le même écran tactile.',
+      'Le premier joueur à inscrire 7 buts remporte la rencontre.'
+    ],
+    controlsHint: 'Glisser votre maillet au doigt ou à la souris dans votre camp'
+  },
+  {
+    id: 'coupletruth',
+    title: 'Action ou Vérité Duo',
+    subtitle: 'Cartes romantiques à 3 intensités (Doux, Complices, Audacieux) sur place ou en direct.',
+    category: 'couples',
+    categoryLabel: 'Couples',
+    playersLabel: '2J · En ligne',
+    durationLabel: '6 min',
+    modes: ['local', 'online'],
+    maxOnlinePlayers: 2,
+    accentColor: '#F43F5E',
+    rules: [
+      'Choisissez votre niveau d’ambiance : Doux, Complices ou Audacieux.',
+      'À tour de rôle, tirez une carte Vérité ou Action et relevez le moment tendre ensemble.',
+      'Compatible en face à face ou à distance avec le chat vocal en direct.'
+    ],
+    controlsHint: 'Choisir Vérité ou Action puis Accompli'
+  },
+  {
+    id: 'couplesync',
+    title: 'Télépathie Amoureuse',
+    subtitle: 'Testez votre osmose : répondez en secret sur vos goûts et voyez si vous êtes alignés.',
+    category: 'couples',
+    categoryLabel: 'Couples',
+    playersLabel: '2J · En ligne',
+    durationLabel: '4 min',
+    modes: ['local', 'online'],
+    maxOnlinePlayers: 2,
+    accentColor: '#EC4899',
+    rules: [
+      '8 questions romantiques et du quotidien pour mesurer votre complicité.',
+      'En 2J Local, répondez secrètement l’un après l’autre grâce à l’écran de confidentialité.',
+      'En direct, vos réponses sont révélées simultanément dès que vous avez tous deux validé.'
+    ],
+    controlsHint: 'Touchez secrètement votre réponse préférée'
+  },
+  {
+    id: 'couplewho',
+    title: 'Qui de nous deux ?',
+    subtitle: '10 dilemmes tendres et drôles pour voir si vous êtes d’accord sur vos petites habitudes.',
+    category: 'couples',
+    categoryLabel: 'Couples',
+    playersLabel: '2J · En ligne',
+    durationLabel: '4 min',
+    modes: ['local', 'online'],
+    maxOnlinePlayers: 2,
+    accentColor: '#FB7185',
+    rules: [
+      'Une affirmation amusante ou romantique apparaît à l’écran.',
+      'Désignez secrètement qui des deux correspond le mieux au portrait.',
+      'Chaque vote unanime augmente votre score d’accord du couple.'
+    ],
+    controlsHint: 'Sélectionnez Partenaire 1 ou Partenaire 2 en secret'
+  },
+  {
+    id: 'lovetrail',
+    title: 'Parcours des Cœurs',
+    subtitle: 'Jeu de l’oie amoureux en 16 cases remplies de câlins, compliments et surprises.',
+    category: 'couples',
+    categoryLabel: 'Couples',
+    playersLabel: '2J · En ligne',
+    durationLabel: '5 min',
+    modes: ['local', 'online'],
+    maxOnlinePlayers: 2,
+    accentColor: '#E11D48',
+    rules: [
+      'Lancez le dé à tour de rôle pour progresser sur les 16 cases du parcours.',
+      'Chaque case déclenche une petite attention : compliment, sourire, câlin ou raccourci.',
+      'Le premier à atteindre le Cœur Final remporte le Dîner aux chandelles.'
+    ],
+    controlsHint: 'Touchez Lancer le dé à chaque tour'
   }
 ];

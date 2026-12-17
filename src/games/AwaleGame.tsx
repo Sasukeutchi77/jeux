@@ -71,6 +71,44 @@ function getValidPits(state: AwaleState, player: 1 | 2): number[] {
   return list;
 }
 
+function minimaxAwale(st: AwaleState, depth: number, alpha: number, beta: number, player: 1 | 2): number {
+  const valid = getValidPits(st, player);
+  const totalLeft = st.pits.reduce((a, b) => a + b, 0);
+  if (st.scores[1] >= 25) return 10000 + depth * 10;
+  if (st.scores[0] >= 25) return -10000 - depth * 10;
+  if (totalLeft <= 1 || valid.length === 0) {
+    const rem1 = st.pits.slice(0, 6).reduce((a, b) => a + b, 0);
+    const rem2 = st.pits.slice(6, 12).reduce((a, b) => a + b, 0);
+    const s1 = st.scores[0] + (valid.length === 0 ? rem1 : 0);
+    const s2 = st.scores[1] + (valid.length === 0 ? rem2 : 0);
+    return (s2 - s1) * 50;
+  }
+  if (depth <= 0) {
+    const seeds2 = st.pits.slice(6, 12).reduce((a, b) => a + b, 0);
+    const seeds1 = st.pits.slice(0, 6).reduce((a, b) => a + b, 0);
+    return (st.scores[1] - st.scores[0]) * 12 + (seeds2 - seeds1);
+  }
+
+  const maximizing = player === 2;
+  const opp: 1 | 2 = player === 1 ? 2 : 1;
+  let best = maximizing ? -Infinity : Infinity;
+  for (const p of valid) {
+    const res = sowAndCapture(st, p, player);
+    if (!res) continue;
+    const val = minimaxAwale(res.next, depth - 1, alpha, beta, opp);
+    if (maximizing) {
+      if (val > best) best = val;
+      alpha = Math.max(alpha, best);
+      if (alpha >= beta) break;
+    } else {
+      if (val < best) best = val;
+      beta = Math.min(beta, best);
+      if (alpha >= beta) break;
+    }
+  }
+  return best;
+}
+
 export const AwaleGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) => {
   const [phase, setPhase] = useState<ShellPhase>('TITLE_MENU');
   const [mode, setMode] = useState<GameMode>('ai');
@@ -210,12 +248,25 @@ export const AwaleGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }
       let chosen = valid[0];
       if (difficulty === 'easy') {
         chosen = valid[Math.floor(Math.random() * valid.length)];
-      } else {
+      } else if (difficulty === 'medium') {
         let bestGain = -1;
         for (const p of valid) {
           const sim = sowAndCapture(state, p, 2);
-          if (sim && sim.captured > bestGain) {
-            bestGain = sim.captured;
+          const g = (sim?.captured ?? 0) + Math.random() * 0.4;
+          if (g > bestGain) {
+            bestGain = g;
+            chosen = p;
+          }
+        }
+      } else {
+        const depth = difficulty === 'extreme' ? 4 : 2;
+        let bestScore = -Infinity;
+        for (const p of valid) {
+          const sim = sowAndCapture(state, p, 2);
+          if (!sim) continue;
+          const sc = minimaxAwale(sim.next, depth, -Infinity, Infinity, 1);
+          if (sc > bestScore) {
+            bestScore = sc;
             chosen = p;
           }
         }
@@ -298,9 +349,15 @@ export const AwaleGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }
             <span className="font-mono-num text-sm font-bold text-amber-100">{state.scores[1]}</span>
           </div>
 
-          <div className="flex-1 space-y-4">
+          <div className="flex-1 space-y-3 sm:space-y-4">
+            {/* Mobile Nord/Sud Score Header */}
+            <div className="flex sm:hidden items-center justify-between text-[11px] font-mono-num px-1">
+              <span className="text-emerald-300 font-semibold">Nord (Haut) · {state.scores[1]} graines</span>
+              <span className="text-amber-300 font-semibold">Sud (Bas) · {state.scores[0]} graines</span>
+            </div>
+
             {/* Top Row (Player 2 pits: 11 down to 6) */}
-            <div className="grid grid-cols-6 gap-2 sm:gap-3.5">
+            <div className="grid grid-cols-6 gap-1.5 sm:gap-3.5">
               {[11, 10, 9, 8, 7, 6].map((idx) => {
                 const count = state.pits[idx];
                 const playable = canInteract && turn === 2 && count > 0;
@@ -328,7 +385,7 @@ export const AwaleGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }
             <div className="h-[2px] rounded-full bg-gradient-to-r from-transparent via-amber-950/80 to-transparent border-b border-amber-200/10" />
 
             {/* Bottom Row (Player 1 pits: 0 up to 5) */}
-            <div className="grid grid-cols-6 gap-2 sm:gap-3.5">
+            <div className="grid grid-cols-6 gap-1.5 sm:gap-3.5">
               {[0, 1, 2, 3, 4, 5].map((idx) => {
                 const count = state.pits[idx];
                 const playable = canInteract && turn === 1 && count > 0;

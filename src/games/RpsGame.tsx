@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { GameShell, type ShellPhase, type Difficulty, type GameResult, type OnlineSession } from '../components/GameShell';
 import { GAMES_CATALOG, type GameMode } from '../types/games';
 import { pushOnlineMove, restartOnlineRoom, subscribeToRoom } from '../services/multiplayer';
@@ -82,6 +82,7 @@ export const RpsGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) 
   const [state, setState] = useState<RpsSyncState>(() => createInitRps());
   const [result, setResult] = useState<GameResult | null>(null);
   const [onlineSession, setOnlineSession] = useState<OnlineSession | null>(null);
+  const playerHistoryRef = useRef<Sign[]>([]);
 
   const mySlot: 1 | 2 = mode === 'online' && onlineSession ? (onlineSession.mySlot === 2 ? 2 : 1) : 1;
 
@@ -103,6 +104,7 @@ export const RpsGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) 
   );
 
   const resetGame = useCallback(async () => {
+    playerHistoryRef.current = [];
     const fresh = createInitRps();
     setState(fresh);
     setResult(null);
@@ -136,7 +138,26 @@ export const RpsGame: React.FC<{ onBackToHub: () => void }> = ({ onBackToHub }) 
     if (phase !== 'PLAYING') return;
 
     if (mode === 'ai') {
-      const aiSign = SIGNS[Math.floor(Math.random() * 3)].id;
+      const counterOf = (s: Sign): Sign => (s === 'rock' ? 'paper' : s === 'paper' ? 'scissors' : 'rock');
+      const hist = playerHistoryRef.current;
+      let aiSign: Sign = SIGNS[Math.floor(Math.random() * 3)].id;
+
+      if (difficulty === 'easy' && Math.random() < 0.35) {
+        // Slightly favors letting player win
+        aiSign = SIGNS.find((s) => s.id === sign)!.beats;
+      } else if ((difficulty === 'hard' || difficulty === 'extreme') && hist.length > 0) {
+        const readChance = difficulty === 'extreme' ? 0.62 : 0.44;
+        if (Math.random() < readChance) {
+          const counts: Record<Sign, number> = { rock: 0, paper: 0, scissors: 0 };
+          for (const h of hist.slice(-5)) counts[h]++;
+          const likely = (['rock', 'paper', 'scissors'] as Sign[]).reduce((a, b) =>
+            counts[a] >= counts[b] ? a : b
+          );
+          aiSign = counterOf(hist.length >= 2 && hist[hist.length - 1] === hist[hist.length - 2] ? hist[hist.length - 1] : likely);
+        }
+      }
+
+      playerHistoryRef.current = [...hist, sign].slice(-10);
       const outcome = judgeRound(sign, aiSign);
       const nextScores: [number, number] = [...state.scores];
       let banner = 'Égalité sur cette manche !';
